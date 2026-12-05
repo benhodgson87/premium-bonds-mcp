@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-test("logs only safe metadata for successful and failed lookups", async (t) => {
+test("logs dedicated tool names and safe metadata for successful and failed lookups", async (t) => {
   const lines: string[] = [];
   const capture = (line: string) => {
     lines.push(line);
@@ -32,7 +32,7 @@ test("logs only safe metadata for successful and failed lookups", async (t) => {
     });
   });
 
-  const lookUp = (holderNumber?: string) =>
+  const lookUp = (name: "check_this_month" | "check_last_six_months", holderNumber?: string) =>
     worker.fetch(
       new Request("https://premium-bonds-mcp.example/mcp", {
         method: "POST",
@@ -45,12 +45,15 @@ test("logs only safe metadata for successful and failed lookups", async (t) => {
           jsonrpc: "2.0",
           id: 1,
           method: "tools/call",
-          params: { name: "check_prizes", arguments: { holderNumber } },
+          params: { name, arguments: { holderNumber } },
         }),
       }),
     );
 
-  const [success, failure] = await Promise.all([lookUp(), lookUp(holderFromArgument)]);
+  const [success, failure] = await Promise.all([
+    lookUp("check_this_month"),
+    lookUp("check_last_six_months", holderFromArgument),
+  ]);
   const successResult = (await success.json()).result;
   assert.equal(successResult.structuredContent.prizes[0].bondNumber, bondNumber);
   assert.equal((await failure.json()).result.isError, true);
@@ -65,7 +68,6 @@ test("logs only safe metadata for successful and failed lookups", async (t) => {
       "status",
       "durationMs",
       "tool",
-      "period",
       "outcome",
       "reason",
     ];
@@ -75,6 +77,10 @@ test("logs only safe metadata for successful and failed lookups", async (t) => {
   const requestLogs = records.filter((record) => record.message === "MCP request completed");
   assert.equal(lookupLogs.length, 2);
   assert.equal(requestLogs.length, 2);
+  assert.deepEqual(lookupLogs.map(({ tool, outcome }) => [tool, outcome]).sort(), [
+    ["check_last_six_months", "error"],
+    ["check_this_month", "ok"],
+  ]);
   assert.equal(new Set(lookupLogs.map((record) => record.reqId)).size, 2);
   assert.deepEqual(
     lookupLogs.map((record) => record.reqId).sort(),

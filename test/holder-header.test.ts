@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import worker from "../src/index.ts";
 
-async function checkPrizes(holderNumber?: string, configuredHolderNumber?: string) {
+async function checkThisMonth(holderNumber?: string, configuredHolderNumber?: string) {
   const headers = new Headers({
     "Content-Type": "application/json",
     Accept: "application/json, text/event-stream",
@@ -19,7 +19,7 @@ async function checkPrizes(holderNumber?: string, configuredHolderNumber?: strin
         jsonrpc: "2.0",
         id: 1,
         method: "tools/call",
-        params: { name: "check_prizes", arguments: { holderNumber } },
+        params: { name: "check_this_month", arguments: { holderNumber } },
       }),
     }),
   );
@@ -30,7 +30,9 @@ async function checkPrizes(holderNumber?: string, configuredHolderNumber?: strin
 test("uses the connection default for each request and permits an explicit override", async (t) => {
   const requestedHolders: string[] = [];
   t.mock.method(globalThis, "fetch", async (_url, init) => {
-    const holderNumber = new URLSearchParams(init.body).get("field_premium_bond_number");
+    const body = new URLSearchParams(init.body);
+    const holderNumber = body.get("field_premium_bond_number");
+    assert.equal(body.get("field_premium_bond_period"), "this_month");
     requestedHolders.push(holderNumber);
     return Response.json({
       status: "no_win",
@@ -42,9 +44,9 @@ test("uses the connection default for each request and permits an explicit overr
   });
 
   const results = await Promise.all([
-    checkPrizes(undefined, "00123"),
-    checkPrizes(undefined, "00456"),
-    checkPrizes("00789", "00123"),
+    checkThisMonth(undefined, "00123"),
+    checkThisMonth(undefined, "00456"),
+    checkThisMonth("00789", "00123"),
   ]);
 
   assert.deepEqual(requestedHolders.sort(), ["00123", "00456", "00789"]);
@@ -59,11 +61,11 @@ test("reports missing and invalid holder numbers without querying NS&I", async (
     throw new Error("Unexpected NS&I lookup");
   });
 
-  const missing = await checkPrizes();
+  const missing = await checkThisMonth();
   assert.equal(missing.isError, true);
   assert.match(missing.content[0].text, /Supply your NS&I holder/);
 
-  const invalid = await checkPrizes(undefined, "a".repeat(65));
+  const invalid = await checkThisMonth(undefined, "a".repeat(65));
   assert.equal(invalid.isError, true);
   assert.match(invalid.content[0].text, /at most 64 characters/);
   assert.equal(upstream.mock.callCount(), 0);

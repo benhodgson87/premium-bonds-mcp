@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import process from "node:process";
 import type { ErrorCode } from "premium-bonds-client";
 import winston from "winston";
+import type { PrizeToolName } from "./server.js";
 
 export const requestContext = new AsyncLocalStorage<{ reqId: string }>();
 
@@ -25,7 +26,6 @@ const logger = winston.createLogger({
   transports: [new winston.transports.Console({ forceConsole: true })],
 });
 
-type LookupPeriod = "this_month" | "last_six_months" | "unclaimed" | "all";
 type LookupOutcome = "ok" | "partial" | "error" | "invalid_input";
 
 export function logMcpRequest(status: number, durationMs: number): void {
@@ -34,10 +34,10 @@ export function logMcpRequest(status: number, durationMs: number): void {
 }
 
 export function logPrizeLookup(
-  period: LookupPeriod,
+  tool: PrizeToolName,
   outcome: LookupOutcome,
   reason?: ErrorCode | "lookup_failed",
 ): void {
   const level = outcome === "ok" ? "info" : "warn";
-  logger.log(level, "Prize lookup completed", { tool: "check_prizes", period, outcome, reason });
+  logger.log(level, "Prize lookup completed", { tool, outcome, reason });
 }

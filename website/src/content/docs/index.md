@@ -14,9 +14,9 @@ Premium Bonds MCP is an unofficial, read-only service that lets an assistant che
 
 ## What you can ask
 
-- “Did I win anything in this month’s draw?”
-- “How much did I win over the last six months?”
-- “Does NS&I list any unclaimed prizes for me?”
+- [“Did I win anything in this month’s draw?”](/tools/check-this-month/)
+- [“How much did I win over the last six months?”](/tools/check-last-six-months/)
+- [“Does NS&I list any unclaimed prizes for me?”](/tools/check-unclaimed-prizes/)
 
 ## Service endpoint
 

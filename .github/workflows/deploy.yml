@@ -50,11 +50,11 @@ jobs:
           for attempt in {1..20}; do
             if homepage="$(curl -fsS --max-time 12 https://premium-bonds-mcp.hdgsn.dev/)" &&
               grep -Fq 'Check your Premium Bonds prizes' <<< "$homepage" &&
-              reference="$(curl -fsS --max-time 12 https://premium-bonds-mcp.hdgsn.dev/tools/check-prizes/)" &&
-              grep -Fq 'Tool input' <<< "$reference" &&
+              reference="$(curl -fsS --max-time 12 https://premium-bonds-mcp.hdgsn.dev/tools/)" &&
+              grep -Fq 'check_unclaimed_prizes' <<< "$reference" &&
               curl -fsS --max-time 12 https://premium-bonds-mcp.hdgsn.dev/mcp \
               -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
-              --data '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | jq -e '.result.tools | any(.name == "check_prizes")'; then
+              --data '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | jq -e '[.result.tools[].name] | sort == ["check_last_six_months","check_recent_prizes","check_this_month","check_unclaimed_prizes"]'; then
               exit 0
             fi
             sleep 8
