@@ -1,0 +1,9 @@
+{
+  "name": "premium-bonds-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{"pattern": "premium-bonds-mcp.hdgsn.dev", "custom_domain": true}]
+}
