@@ -1,13 +1,17 @@
 {
   "name": "premium-bonds-mcp",
-  "private": true,
   "version": "0.1.0",
+  "private": true,
   "type": "module",
   "scripts": {
     "check": "tsc --noEmit",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node --import tsx --test test/*.test.ts"
+    "test": "node --import tsx --test test/*.test.ts",
+    "lint": "oxlint --deny-warnings src test",
+    "lint:fix": "oxlint --fix --deny-warnings src test",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check ."
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.29.0",
@@ -15,6 +19,8 @@
     "zod": "3.25.76"
   },
   "devDependencies": {
+    "oxfmt": "^0.72.0",
+    "oxlint": "^1.87.0",
     "tsx": "^4.19.0",
     "typescript": "^5.9.0",
     "wrangler": "4.149.0"
