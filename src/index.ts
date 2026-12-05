@@ -6,7 +6,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/" && request.method === "GET") {
       return new Response(
-        "Premium Bonds MCP\nConnect to /mcp using Streamable HTTP. Select no authentication. Supply your NS&I holder’s number when calling check_prizes.",
+        "Premium Bonds MCP\nConnect to /mcp using Streamable HTTP. Select no authentication. Configure your NS&I holder’s number in a request header or supply it when calling check_prizes.",
       );
     }
     if (url.pathname !== "/mcp") {
@@ -22,7 +22,7 @@ export default {
       return new Response(null, { status: 405, headers: { Allow: "POST" } });
     }
 
-    const server = createServer();
+    const server = createServer(request.headers.get("Premium-Bonds-Holder-Number"));
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
