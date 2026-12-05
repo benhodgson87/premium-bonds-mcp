@@ -19,12 +19,7 @@ export function createServer(): McpServer {
           .min(1)
           .max(64)
           .describe("Your NS&I holder’s number, as text to preserve leading zeroes."),
-        period: z
-          .enum(["this_month", "last_six_months", "unclaimed", "all"])
-          .default("this_month")
-          .describe(
-            "Use all to combine this month and the last six months, or unclaimed to check unclaimed prizes separately.",
-          ),
+        period: z.enum(["this_month", "last_six_months", "unclaimed", "all"]).default("this_month"),
       },
       annotations: {
         readOnlyHint: true,
