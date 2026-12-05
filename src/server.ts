@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { PremiumBondsClient, PremiumBondsError } from "premium-bonds-client";
 import { z } from "zod";
+import { logPrizeLookup } from "./logger.js";
 
 const serverVersion = "0.2.0"; // x-release-please-version
 
@@ -33,6 +34,7 @@ export function createServer(defaultHolderNumber: string | null = null): McpServ
       const selectedHolderNumber = holderNumber ?? defaultHolderNumber;
       const parsedHolderNumber = holderNumberSchema.safeParse(selectedHolderNumber);
       if (!parsedHolderNumber.success) {
+        logPrizeLookup(period, "invalid_input");
         const message =
           selectedHolderNumber === null
             ? "Supply your NS&I holder’s number as holderNumber or configure the Premium-Bonds-Holder-Number header."
@@ -59,12 +61,17 @@ export function createServer(defaultHolderNumber: string | null = null): McpServ
           all: () => client.getPrizes(),
         };
         const result = await lookups[period]();
+        const partial =
+          "checks" in result &&
+          Object.values(result.checks).some((check) => check.status === "ERROR");
+        logPrizeLookup(period, partial ? "partial" : "ok");
         return {
           structuredContent: { ...result },
           content: [{ type: "text", text: JSON.stringify(result) }],
         };
       } catch (error) {
         const reason = error instanceof PremiumBondsError ? error.code : "lookup_failed";
+        logPrizeLookup(period, "error", reason);
         return {
           isError: true,
           content: [{ type: "text", text: `NS&I prize lookup failed (${reason}).` }],
