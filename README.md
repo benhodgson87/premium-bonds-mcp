@@ -14,11 +14,13 @@ Add a remote MCP server in your AI app with these settings.
 
 Once connected, ask “Did I win anything in this month’s Premium Bonds draw?” Provide your holder’s number when prompted.
 
+To use the same holder for each check, configure the `Premium-Bonds-Holder-Number` request header. If your app supports headers from environment variables, set the header name to `Premium-Bonds-Holder-Number` and map it to `PREMIUM_BONDS_HOLDER_NUMBER`. Keep the holder’s number in the environment variable and leave the bearer token field empty.
+
 The server sends your holder’s number to NS&I for each check and does not store it. Your AI app may retain it in your conversation history.
 
 ## Tool reference
 
-`check_prizes` takes a required `holderNumber` and an optional `period`. Pass the holder’s number as text to preserve any leading zeroes.
+`check_prizes` needs a holder’s number and accepts an optional `period`. A `holderNumber` argument overrides the connection header. Pass the number as text to preserve any leading zeroes.
 
 | `period`               | What it checks                                       |
 | ---------------------- | ---------------------------------------------------- |

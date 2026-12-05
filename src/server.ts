@@ -2,7 +2,9 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { PremiumBondsClient, PremiumBondsError } from "premium-bonds-client";
 import { z } from "zod";
 
-export function createServer(): McpServer {
+const holderNumberSchema = z.string().trim().min(1).max(64);
+
+export function createServer(defaultHolderNumber: string | null = null): McpServer {
   const server = new McpServer({
     name: "premium-bonds-mcp",
     version: "0.1.0", // x-release-please-version
@@ -13,12 +15,9 @@ export function createServer(): McpServer {
       description:
         "Check NS&I Premium Bonds winnings for the supplied holder. Amounts are in pence. For all periods, inspect checks for partial failures before reporting totals.",
       inputSchema: {
-        holderNumber: z
-          .string()
-          .trim()
-          .min(1)
-          .max(64)
-          .describe("Your NS&I holder’s number, as text to preserve leading zeroes."),
+        holderNumber: holderNumberSchema
+          .optional()
+          .describe("Your NS&I holder’s number as text. Omit it to use the connection default."),
         period: z.enum(["this_month", "last_six_months", "unclaimed", "all"]).default("this_month"),
       },
       annotations: {
@@ -29,7 +28,17 @@ export function createServer(): McpServer {
       },
     },
     async ({ holderNumber, period }) => {
-      const client = new PremiumBondsClient({ holderNumber });
+      const selectedHolderNumber = holderNumber ?? defaultHolderNumber;
+      const parsedHolderNumber = holderNumberSchema.safeParse(selectedHolderNumber);
+      if (!parsedHolderNumber.success) {
+        const message =
+          selectedHolderNumber === null
+            ? "Supply your NS&I holder’s number as holderNumber or configure the Premium-Bonds-Holder-Number header."
+            : "The configured NS&I holder’s number must be non-empty text of at most 64 characters.";
+        return { isError: true, content: [{ type: "text", text: message }] };
+      }
+
+      const client = new PremiumBondsClient({ holderNumber: parsedHolderNumber.data });
       try {
         const lookups = {
           this_month: () => client.getThisMonthsDraw(),
