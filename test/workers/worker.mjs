@@ -30,8 +30,11 @@ export default {
     }
 
     const redirect = await checkPrizes("synthetic-redirect");
-    if (!redirect.isError) {
-      throw new Error("The MCP accepted an unexpected upstream redirect");
+    if (
+      !redirect.isError ||
+      redirect.content?.[0]?.text !== "NS&I prize lookup failed (redirect)."
+    ) {
+      throw new Error("The MCP did not report the upstream redirect");
     }
 
     const response = await fetch("https://fixture.invalid/redirect-count");
