@@ -21,4 +21,8 @@ jobs:
       - run: npm run lint
       - run: npm run check
       - run: npm test
-      - run: npx wrangler deploy --dry-run
+      - run: npx wrangler deploy --dry-run --outdir .wrangler/worker-tests
+      - name: Test lookups in Workers
+        run: |
+          node test/workers/write-config.mjs
+          npm exec --yes --package=workerd@1.20261201.1 -- workerd test .wrangler/worker-tests/config.capnp
