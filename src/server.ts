@@ -7,7 +7,7 @@ const holderNumberSchema = z.string().trim().min(1).max(64);
 export function createServer(defaultHolderNumber: string | null = null): McpServer {
   const server = new McpServer({
     name: "premium-bonds-mcp",
-    version: "0.1.0", // x-release-please-version
+    version: "0.2.0", // x-release-please-version
   });
   server.registerTool(
     "check_prizes",
