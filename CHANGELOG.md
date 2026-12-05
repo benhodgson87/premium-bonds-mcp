@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.3.0](https://github.com/benhodgson87/premium-bonds-mcp/compare/v0.2.0...v0.3.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* expose one tool per prize lookup ([#11](https://github.com/benhodgson87/premium-bonds-mcp/issues/11))
+
+### Features
+
+* add Winston logging ([#9](https://github.com/benhodgson87/premium-bonds-mcp/issues/9)) ([b14ccba](https://github.com/benhodgson87/premium-bonds-mcp/commit/b14ccba5dfd7d1fe6ae12cfacf03ea2eab599bd7))
+* expose one tool per prize lookup ([#11](https://github.com/benhodgson87/premium-bonds-mcp/issues/11)) ([94d660c](https://github.com/benhodgson87/premium-bonds-mcp/commit/94d660c3f6e1338d8ce87334178344d5ffa335a4))
+* publish Premium Bonds MCP documentation ([#7](https://github.com/benhodgson87/premium-bonds-mcp/issues/7)) ([4bf1a03](https://github.com/benhodgson87/premium-bonds-mcp/commit/4bf1a038eefb50ac3fc68d13f2216a8e9365ad9a))
+
+
+### Bug Fixes
+
+* identify the MCP in requests to NS&I ([#8](https://github.com/benhodgson87/premium-bonds-mcp/issues/8)) ([81834b6](https://github.com/benhodgson87/premium-bonds-mcp/commit/81834b617685c5c1466b34ab30cd8bb43708bc99))
+
 ## [0.2.0](https://github.com/benhodgson87/premium-bonds-mcp/compare/v0.1.0...v0.2.0) (2026-12-05)
 
 
