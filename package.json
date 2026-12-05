@@ -11,7 +11,9 @@
     "lint": "oxlint --deny-warnings src test",
     "lint:fix": "oxlint --fix --deny-warnings src test",
     "format": "oxfmt --write .",
-    "format:check": "oxfmt --check ."
+    "format:check": "oxfmt --check .",
+    "docs:dev": "astro dev --root website",
+    "docs:build": "astro build --root website"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.29.0",
@@ -19,6 +21,8 @@
     "zod": "3.25.76"
   },
   "devDependencies": {
+    "@astrojs/starlight": "0.42.6",
+    "astro": "7.3.8",
     "oxfmt": "^0.72.0",
     "oxlint": "^1.87.0",
     "tsx": "^4.19.0",

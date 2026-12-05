@@ -2,6 +2,8 @@
 
 Check your NS&I Premium Bonds prizes from an AI app that supports MCP. You can check this month’s draw, prizes from the last six months and unclaimed prizes. You’ll need your Premium Bonds holder’s number.
 
+[Documentation](https://premium-bonds-mcp.hdgsn.dev/)
+
 ## Connect
 
 Add a remote MCP server in your AI app with these settings.
@@ -33,14 +35,14 @@ Amounts are returned in pence, so `2500` means £25. Use `unclaimed` for the sep
 
 ## Development
 
-Use Node.js 22 or later.
+Use Node.js 22.12 or later.
 
 ```sh
 npm install
 npm run dev
 ```
 
-Connect your MCP client to `http://localhost:8787/mcp` to try the local server.
+The documentation is served at `http://localhost:8787/` and the MCP endpoint at `http://localhost:8787/mcp`. Run `npm run docs:dev` to work on the documentation with Astro’s live reload.
 
 ```sh
 npm run format:check
@@ -53,7 +55,7 @@ Run `npm run format` to apply formatting.
 
 ## Deployment
 
-Release Please opens a release pull request with the next version and changelog. Merging that pull request creates a version tag and GitHub release. The deployment workflow checks out the tag, deploys the Worker and verifies that the live endpoint lists `check_prizes`.
+Release Please opens a release pull request with the next version and changelog. Merging that pull request creates a version tag and GitHub release. The deployment workflow checks out the tag, deploys the Worker and static documentation, and verifies the live site and MCP endpoint.
 
 Use Conventional Commits for pull request titles. GitHub Actions checks each title. Release Please uses the Actions Bot GitHub App to create release pull requests and publish releases. Install the app on this repository with write access to contents, pull requests and issues, and add its `APP_ID` and `APP_PRIVATE_KEY` as repository Actions secrets.
 

@@ -4,11 +4,6 @@ import { createServer } from "./server.js";
 export default {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === "/" && request.method === "GET") {
-      return new Response(
-        "Premium Bonds MCP\nConnect to /mcp using Streamable HTTP. Select no authentication. Configure your NS&I holder’s number in a request header or supply it when calling check_prizes.",
-      );
-    }
     if (url.pathname !== "/mcp") {
       return new Response("Not found", { status: 404 });
     }
