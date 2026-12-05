@@ -6,9 +6,7 @@
   "bump-minor-pre-major": true,
   "packages": {
     ".": {
-      "extra-files": [
-        "src/server.ts"
-      ]
+      "extra-files": ["src/server.ts"]
     }
   }
 }
