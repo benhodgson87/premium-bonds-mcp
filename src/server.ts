@@ -3,7 +3,10 @@ import { PremiumBondsClient, PremiumBondsError } from "premium-bonds-client";
 import { z } from "zod";
 
 export function createServer(): McpServer {
-  const server = new McpServer({ name: "premium-bonds-mcp", version: "0.1.0" });
+  const server = new McpServer({
+    name: "premium-bonds-mcp",
+    version: "0.1.0", // x-release-please-version
+  });
   server.registerTool(
     "check_prizes",
     {
