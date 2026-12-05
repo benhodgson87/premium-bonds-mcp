@@ -22,16 +22,16 @@ The server sends your holder’s number to NS&I for each check and does not stor
 
 ## Tool reference
 
-`check_prizes` needs a holder’s number and accepts an optional `period`. A `holderNumber` argument overrides the connection header. Pass the number as text to preserve any leading zeroes.
+Each tool accepts a `holderNumber` string. Pass it as text to preserve leading zeroes. An explicit argument overrides the `Premium-Bonds-Holder-Number` header.
 
-| `period`               | What it checks                                               |
-| ---------------------- | ------------------------------------------------------------ |
-| `this_month` (default) | This month’s draw                                            |
-| `last_six_months`      | Prizes from the last six months                              |
-| `unclaimed`            | Prizes NS&I lists as unclaimed                               |
-| `all`                  | This month and the last six months, counting each prize once |
+| Tool                                                                                          | What it checks          |
+| --------------------------------------------------------------------------------------------- | ----------------------- |
+| [`check_this_month`](https://premium-bonds-mcp.hdgsn.dev/tools/check-this-month/)             | This month’s draw       |
+| [`check_last_six_months`](https://premium-bonds-mcp.hdgsn.dev/tools/check-last-six-months/)   | Six-month prize history |
+| [`check_unclaimed_prizes`](https://premium-bonds-mcp.hdgsn.dev/tools/check-unclaimed-prizes/) | Unclaimed prizes        |
+| [`check_recent_prizes`](https://premium-bonds-mcp.hdgsn.dev/tools/check-recent-prizes/)       | Combined recent prizes  |
 
-Amounts are returned in pence, so `2500` means £25. Use `unclaimed` for the separate unclaimed list. For `all`, look at `checks` before reporting the total. If a check fails, the total only includes prizes from the successful checks.
+Amounts are returned in pence, so `2500` means £25. For combined recent prizes, inspect `checks` before reporting the total.
 
 ## Development
 

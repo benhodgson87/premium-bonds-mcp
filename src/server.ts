@@ -4,21 +4,60 @@ import { z } from "zod";
 
 const holderNumberSchema = z.string().trim().min(1).max(64);
 
+const prizeTools = [
+  {
+    name: "check_this_month",
+    title: "This month’s draw",
+    description: "Get NS&I Premium Bonds prizes for this month’s draw.",
+    method: "getThisMonthsDraw",
+  },
+  {
+    name: "check_last_six_months",
+    title: "Six-month prize history",
+    description: "Get NS&I Premium Bonds prizes from the last six months.",
+    method: "getLastSixMonths",
+  },
+  {
+    name: "check_unclaimed_prizes",
+    title: "Unclaimed prizes",
+    description: "Check prizes NS&I lists as unclaimed for the holder.",
+    method: "getUnclaimedPrizes",
+  },
+  {
+    name: "check_recent_prizes",
+    title: "Combined recent prizes",
+    description:
+      "Combine this month’s draw and the last six months of prizes, counting each matching prize once. Check for partial failures before using the total.",
+    method: "getPrizes",
+  },
+] as const;
+
 export function createServer(defaultHolderNumber: string | null = null): McpServer {
   const server = new McpServer({
     name: "premium-bonds-mcp",
     version: "0.2.0", // x-release-please-version
   });
+  for (const tool of prizeTools) {
+    registerPrizeTool(server, tool, defaultHolderNumber);
+  }
+
+  return server;
+}
+
+function registerPrizeTool(
+  server: McpServer,
+  tool: (typeof prizeTools)[number],
+  defaultHolderNumber: string | null,
+): void {
   server.registerTool(
-    "check_prizes",
+    tool.name,
     {
-      description:
-        "Check NS&I Premium Bonds winnings for the supplied holder. Amounts are in pence. The all period combines this month and the last six months. Check for partial failures before reporting a total. Use unclaimed separately.",
+      title: tool.title,
+      description: tool.description,
       inputSchema: {
         holderNumber: holderNumberSchema
           .optional()
           .describe("Your NS&I holder’s number as text. Omit it to use the connection default."),
-        period: z.enum(["this_month", "last_six_months", "unclaimed", "all"]).default("this_month"),
       },
       annotations: {
         readOnlyHint: true,
@@ -27,7 +66,7 @@ export function createServer(defaultHolderNumber: string | null = null): McpServ
         openWorldHint: true,
       },
     },
-    async ({ holderNumber, period }) => {
+    async ({ holderNumber }) => {
       const selectedHolderNumber = holderNumber ?? defaultHolderNumber;
       const parsedHolderNumber = holderNumberSchema.safeParse(selectedHolderNumber);
       if (!parsedHolderNumber.success) {
@@ -40,13 +79,7 @@ export function createServer(defaultHolderNumber: string | null = null): McpServ
 
       const client = new PremiumBondsClient({ holderNumber: parsedHolderNumber.data });
       try {
-        const lookups = {
-          this_month: () => client.getThisMonthsDraw(),
-          last_six_months: () => client.getLastSixMonths(),
-          unclaimed: () => client.getUnclaimedPrizes(),
-          all: () => client.getPrizes(),
-        };
-        const result = await lookups[period]();
+        const result = await client[tool.method]();
         return {
           structuredContent: { ...result },
           content: [{ type: "text", text: JSON.stringify(result) }],
@@ -60,6 +93,4 @@ export function createServer(defaultHolderNumber: string | null = null): McpServ
       }
     },
   );
-
-  return server;
 }

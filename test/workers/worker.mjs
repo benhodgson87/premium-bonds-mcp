@@ -1,6 +1,6 @@
 import worker from "./index.js";
 
-async function checkPrizes(holderNumber) {
+async function checkThisMonth(holderNumber) {
   const request = new Request("https://premium-bonds-mcp.example/mcp", {
     method: "POST",
     headers: {
@@ -11,7 +11,7 @@ async function checkPrizes(holderNumber) {
       jsonrpc: "2.0",
       id: 1,
       method: "tools/call",
-      params: { name: "check_prizes", arguments: { holderNumber } },
+      params: { name: "check_this_month", arguments: { holderNumber } },
     }),
   });
   const response = await worker.fetch(request);
@@ -24,12 +24,12 @@ async function checkPrizes(holderNumber) {
 
 export default {
   async test() {
-    const normal = await checkPrizes("synthetic");
+    const normal = await checkThisMonth("synthetic");
     if (normal.structuredContent?.status !== "NO_WIN") {
       throw new Error("The MCP could not complete a normal lookup in Workers");
     }
 
-    const redirect = await checkPrizes("synthetic-redirect");
+    const redirect = await checkThisMonth("synthetic-redirect");
     if (
       !redirect.isError ||
       redirect.content?.[0]?.text !== "NS&I prize lookup failed (redirect)."

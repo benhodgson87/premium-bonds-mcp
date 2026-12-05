@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import worker from "../src/index.ts";
 
-async function checkPrizes(period: "all" | "unclaimed") {
+async function checkPrizes(name: "check_recent_prizes" | "check_unclaimed_prizes") {
   const response = await worker.fetch(
     new Request("https://premium-bonds-mcp.hdgsn.dev/mcp", {
       method: "POST",
@@ -15,8 +15,8 @@ async function checkPrizes(period: "all" | "unclaimed") {
         id: 1,
         method: "tools/call",
         params: {
-          name: "check_prizes",
-          arguments: { holderNumber: "00123", period },
+          name,
+          arguments: { holderNumber: "00123" },
         },
       }),
     }),
@@ -44,12 +44,12 @@ test("keeps unclaimed prizes separate from the combined lookup", async (t) => {
     });
   });
 
-  const combined = await checkPrizes("all");
+  const combined = await checkPrizes("check_recent_prizes");
   assert.deepEqual(requestedPeriods, ["this_month", "last_six_month"]);
   assert.deepEqual(Object.keys(combined.checks).sort(), ["lastSixMonths", "thisMonth"]);
   assert.equal(combined.totalPence, 2500);
 
-  const unclaimed = await checkPrizes("unclaimed");
+  const unclaimed = await checkPrizes("check_unclaimed_prizes");
   assert.equal(requestedPeriods.at(-1), "unclaimed_prize");
   assert.equal(unclaimed.totalPence, 5000);
   assert.equal(unclaimed.prizes[0].isListedAsUnclaimed, true);

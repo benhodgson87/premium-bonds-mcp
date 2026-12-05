@@ -28,14 +28,19 @@ test("agents can initialise and discover the read-only tool without credentials"
   } = await listResponse.json();
   assert.deepEqual(
     tools.map((tool) => tool.name),
-    ["check_prizes"],
+    ["check_this_month", "check_last_six_months", "check_unclaimed_prizes", "check_recent_prizes"],
   );
-  assert.equal(tools[0].annotations.readOnlyHint, true);
+  for (const tool of tools) {
+    assert.equal(tool.annotations.readOnlyHint, true);
+    assert.deepEqual(Object.keys(tool.inputSchema.properties), ["holderNumber"]);
+  }
 });
 
 test("concurrent lookups retain each caller's holder and return normalised winnings", async (t) => {
   t.mock.method(globalThis, "fetch", async (_url, init) => {
-    const holderNumber = new URLSearchParams(init.body).get("field_premium_bond_number");
+    const body = new URLSearchParams(init.body);
+    const holderNumber = body.get("field_premium_bond_number");
+    assert.equal(body.get("field_premium_bond_period"), "last_six_month");
     return Response.json({
       status: "win",
       holder_number: holderNumber,
@@ -47,8 +52,8 @@ test("concurrent lookups retain each caller's holder and return normalised winni
   await Promise.all(
     ["00123", "00456"].map(async (holderNumber) => {
       const response = await sendRpcRequest("tools/call", {
-        name: "check_prizes",
-        arguments: { holderNumber, period: "last_six_months" },
+        name: "check_last_six_months",
+        arguments: { holderNumber },
       });
       assert.equal(response.headers.get("cache-control"), "no-store");
       const result = (await response.json()).result.structuredContent;
