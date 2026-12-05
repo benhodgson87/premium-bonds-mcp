@@ -1,17 +1,56 @@
 # Premium Bonds MCP
 
-A stateless Cloudflare Worker exposing the TypeScript premium-bonds-client to MCP agents. Connect using Streamable HTTP at https://premium-bonds-mcp.hdgsn.dev/mcp and select no authentication.
+Check your NS&I Premium Bonds prizes from an AI app that supports MCP. You can check this month’s draw, prizes from the last six months and unclaimed prizes. You’ll need your Premium Bonds holder’s number.
 
-Call check_prizes with holderNumber as a string and an optional period. Choose this_month (default), last_six_months, unclaimed or all. Amounts are integer pence. The combined lookup deduplicates prizes and reports each upstream check separately, so inspect checks before reporting a complete total.
+## Connect
 
-The Worker passes the supplied number to NS&I for that call. It has no database, account registration or application-level request logging.
+Add a remote MCP server in your AI app with these settings.
+
+| Setting        | Value                                     |
+| -------------- | ----------------------------------------- |
+| Server URL     | `https://premium-bonds-mcp.hdgsn.dev/mcp` |
+| Transport      | Streamable HTTP                           |
+| Authentication | None                                      |
+
+Once connected, ask “Did I win anything in this month’s Premium Bonds draw?” Provide your holder’s number when prompted.
+
+The server sends your holder’s number to NS&I for each check and does not store it. Your AI app may retain it in your conversation history.
+
+## Tool reference
+
+`check_prizes` takes a required `holderNumber` and an optional `period`. Pass the holder’s number as text to preserve any leading zeroes.
+
+| `period`               | What it checks                                       |
+| ---------------------- | ---------------------------------------------------- |
+| `this_month` (default) | This month’s draw                                    |
+| `last_six_months`      | Prizes from the last six months                      |
+| `unclaimed`            | Prizes NS&I lists as unclaimed                       |
+| `all`                  | All three checks, with duplicate prizes counted once |
+
+Amounts are returned in pence, so `2500` means £25. For `all`, look at `checks` before reporting the total. If a check fails, the total only includes prizes from the successful checks.
 
 ## Development
 
-Use Node 22 or later. Run npm install, npm run check and npm test. Start the local Worker with npm run dev and connect to http://localhost:8787/mcp.
+Use Node.js 22 or later.
+
+```sh
+npm install
+npm run dev
+```
+
+Connect your MCP client to `http://localhost:8787/mcp` to try the local server.
+
+```sh
+npm run format:check
+npm run lint
+npm run check
+npm test
+```
+
+Run `npm run format` to apply formatting.
 
 ## Deployment
 
-The GitHub Actions workflow checks pull requests and deploys main with Wrangler. Add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN as repository Actions secrets. The deployment identity needs access to deploy Workers and provision the configured custom domain on hdgsn.dev. Alternatively, use an authorised local Wrangler session and run npm run deploy.
+GitHub Actions runs the checks on pull requests. On `main`, it also deploys the Cloudflare Worker and verifies that the live endpoint lists `check_prizes`.
 
-After deployment, initialise an MCP client and list tools. These checks require no holder number and make no calls to NS&I.
+Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as repository Actions secrets. The token needs permission to deploy the Worker and configure its custom domain. To deploy from an authorised Wrangler session, run `npm run deploy`.
