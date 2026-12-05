@@ -13,7 +13,7 @@ export function createServer(defaultHolderNumber: string | null = null): McpServ
     "check_prizes",
     {
       description:
-        "Check NS&I Premium Bonds winnings for the supplied holder. Amounts are in pence. For all periods, inspect checks for partial failures before reporting totals.",
+        "Check NS&I Premium Bonds winnings for the supplied holder. Amounts are in pence. The all period combines this month and the last six months. Check for partial failures before reporting a total. Use unclaimed separately.",
       inputSchema: {
         holderNumber: holderNumberSchema
           .optional()
