@@ -44,11 +44,15 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      - name: Verify live MCP tool discovery
+      - name: Verify live documentation and MCP tool discovery
         shell: bash
         run: |
           for attempt in {1..20}; do
-            if curl -fsS --max-time 12 https://premium-bonds-mcp.hdgsn.dev/mcp \
+            if homepage="$(curl -fsS --max-time 12 https://premium-bonds-mcp.hdgsn.dev/)" &&
+              grep -Fq 'Check your Premium Bonds prizes' <<< "$homepage" &&
+              reference="$(curl -fsS --max-time 12 https://premium-bonds-mcp.hdgsn.dev/tools/check-prizes/)" &&
+              grep -Fq 'Tool input' <<< "$reference" &&
+              curl -fsS --max-time 12 https://premium-bonds-mcp.hdgsn.dev/mcp \
               -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
               --data '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | jq -e '.result.tools | any(.name == "check_prizes")'; then
               exit 0
