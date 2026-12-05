@@ -2,6 +2,8 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { PremiumBondsClient, PremiumBondsError } from "premium-bonds-client";
 import { z } from "zod";
 
+const serverVersion = "0.2.0"; // x-release-please-version
+
 const holderNumberSchema = z.string().trim().min(1).max(64);
 
 const prizeTools = [
@@ -35,7 +37,7 @@ const prizeTools = [
 export function createServer(defaultHolderNumber: string | null = null): McpServer {
   const server = new McpServer({
     name: "premium-bonds-mcp",
-    version: "0.2.0", // x-release-please-version
+    version: serverVersion,
   });
   for (const tool of prizeTools) {
     registerPrizeTool(server, tool, defaultHolderNumber);
@@ -77,7 +79,17 @@ function registerPrizeTool(
         return { isError: true, content: [{ type: "text", text: message }] };
       }
 
-      const client = new PremiumBondsClient({ holderNumber: parsedHolderNumber.data });
+      const client = new PremiumBondsClient({
+        holderNumber: parsedHolderNumber.data,
+        fetch: (url, options) => {
+          const headers = new Headers(options?.headers);
+          headers.set(
+            "User-Agent",
+            `premium-bonds-mcp/${serverVersion} (+https://premium-bonds-mcp.hdgsn.dev/)`,
+          );
+          return fetch(url, { ...options, headers });
+        },
+      });
       try {
         const result = await client[tool.method]();
         return {
