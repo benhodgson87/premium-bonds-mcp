@@ -51,6 +51,8 @@ Run `npm run format` to apply formatting.
 
 ## Deployment
 
-GitHub Actions runs the checks on pull requests. On `main`, it also deploys the Cloudflare Worker and verifies that the live endpoint lists `check_prizes`.
+Release Please opens a release pull request with the next version and changelog. Merging that pull request creates a version tag and GitHub release. The deployment workflow checks out the tag, deploys the Worker and verifies that the live endpoint lists `check_prizes`.
 
-Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as repository Actions secrets. The token needs permission to deploy the Worker and configure its custom domain. To deploy from an authorised Wrangler session, run `npm run deploy`.
+Use Conventional Commits for commit messages and pull request titles. GitHub Actions checks commits and pull request titles. The repository must allow GitHub Actions to create pull requests for Release Please to open its release PR.
+
+Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as repository Actions secrets. The token needs permission to deploy the Worker and configure its custom domain.

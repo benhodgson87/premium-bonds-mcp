@@ -1,0 +1,10 @@
+{
+  "release-type": "node",
+  "include-component-in-tag": false,
+  "include-v-in-tag": true,
+  "pull-request-title-pattern": "chore: release v${version}",
+  "bump-minor-pre-major": true,
+  "packages": {
+    ".": {}
+  }
+}

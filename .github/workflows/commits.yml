@@ -1,0 +1,55 @@
+name: Lint commits and PR titles
+
+on:
+  push:
+    branches: ["**", "!backup/**"]
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  pr-title:
+    if: github.event_name == 'pull_request'
+    name: Conventional PR title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lint PR title
+        uses: benhodgson87/conventional-pull-request-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  commits:
+    if: ${{ !github.event.deleted }}
+    name: Conventional commits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Lint commit messages
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ "$BASE_SHA" =~ ^0+$ ]]; then
+            if [[ "$GITHUB_REF_NAME" == "main" ]]; then
+              git log --format=%H HEAD
+            else
+              git log --format=%H origin/main..HEAD
+            fi
+          elif git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            git log --format=%H "${BASE_SHA}..HEAD"
+          else
+            git log --format=%H HEAD
+          fi | while read -r commit; do
+            git show --no-patch --format=%B "$commit" | npm exec -- commitlint
+          done
