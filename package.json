@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.29.0",
-    "premium-bonds-client": "0.1.0",
+    "premium-bonds-client": "0.1.1",
     "zod": "3.25.76"
   },
   "devDependencies": {

@@ -11,7 +11,7 @@ export function createServer(): McpServer {
     "check_prizes",
     {
       description:
-        "Check NS&I Premium Bonds winnings for the supplied holder. Amounts are in pence. For all periods, inspect checks for partial failures before reporting totals.",
+        "Check NS&I Premium Bonds winnings for the supplied holder. Amounts are in pence. The all period combines this month and the last six months. Check for partial failures before reporting a total. Use unclaimed separately.",
       inputSchema: {
         holderNumber: z
           .string()
@@ -19,7 +19,12 @@ export function createServer(): McpServer {
           .min(1)
           .max(64)
           .describe("Your NS&I holder’s number, as text to preserve leading zeroes."),
-        period: z.enum(["this_month", "last_six_months", "unclaimed", "all"]).default("this_month"),
+        period: z
+          .enum(["this_month", "last_six_months", "unclaimed", "all"])
+          .default("this_month")
+          .describe(
+            "Use all to combine this month and the last six months, or unclaimed to check unclaimed prizes separately.",
+          ),
       },
       annotations: {
         readOnlyHint: true,

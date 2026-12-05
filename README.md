@@ -20,14 +20,14 @@ The server sends your holder’s number to NS&I for each check and does not stor
 
 `check_prizes` takes a required `holderNumber` and an optional `period`. Pass the holder’s number as text to preserve any leading zeroes.
 
-| `period`               | What it checks                                       |
-| ---------------------- | ---------------------------------------------------- |
-| `this_month` (default) | This month’s draw                                    |
-| `last_six_months`      | Prizes from the last six months                      |
-| `unclaimed`            | Prizes NS&I lists as unclaimed                       |
-| `all`                  | All three checks, with duplicate prizes counted once |
+| `period`               | What it checks                                               |
+| ---------------------- | ------------------------------------------------------------ |
+| `this_month` (default) | This month’s draw                                            |
+| `last_six_months`      | Prizes from the last six months                              |
+| `unclaimed`            | Prizes NS&I lists as unclaimed                               |
+| `all`                  | This month and the last six months, counting each prize once |
 
-Amounts are returned in pence, so `2500` means £25. For `all`, look at `checks` before reporting the total. If a check fails, the total only includes prizes from the successful checks.
+Amounts are returned in pence, so `2500` means £25. Use `unclaimed` for the separate unclaimed list. For `all`, look at `checks` before reporting the total. If a check fails, the total only includes prizes from the successful checks.
 
 ## Development
 
