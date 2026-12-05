@@ -22,9 +22,6 @@ jobs:
         with:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
-          permission-contents: write
-          permission-pull-requests: write
-          permission-issues: write
       - name: Run Release Please
         uses: googleapis/release-please-action@v4
         with:
