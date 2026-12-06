@@ -22,6 +22,7 @@ async function checkPrizes(name: "check_recent_prizes" | "check_unclaimed_prizes
     }),
   );
   const { result } = await response.json();
+  assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent);
   return result.structuredContent;
 }
 
@@ -52,5 +53,7 @@ test("keeps unclaimed prizes separate from the combined lookup", async (t) => {
   const unclaimed = await checkPrizes("check_unclaimed_prizes");
   assert.equal(requestedPeriods.at(-1), "unclaimed_prize");
   assert.equal(unclaimed.totalPence, 5000);
-  assert.equal(unclaimed.prizes[0].isListedAsUnclaimed, true);
+  assert.deepEqual(unclaimed.prizes, [
+    { bondNumber: "OLDER-PRIZE", amountPence: 5000, drawMonth: "2024-01" },
+  ]);
 });

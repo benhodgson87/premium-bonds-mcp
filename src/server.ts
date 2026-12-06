@@ -12,26 +12,36 @@ const prizeTools = [
     name: "check_this_month",
     title: "This month’s draw",
     description: "Get NS&I Premium Bonds prizes for this month’s draw.",
-    method: "getThisMonthsDraw",
+    lookup: (client: PremiumBondsClient) => client.getThisMonthsDraw(),
   },
   {
     name: "check_last_six_months",
     title: "Six-month prize history",
     description: "Get NS&I Premium Bonds prizes from the last six months.",
-    method: "getLastSixMonths",
+    lookup: (client: PremiumBondsClient) => client.getLastSixMonths(),
   },
   {
     name: "check_unclaimed_prizes",
     title: "Unclaimed prizes",
     description: "Check prizes NS&I lists as unclaimed for the holder.",
-    method: "getUnclaimedPrizes",
+    lookup: async (client: PremiumBondsClient) => {
+      const result = await client.getUnclaimedPrizes();
+      return {
+        ...result,
+        prizes: result.prizes.map(({ bondNumber, amountPence, drawMonth }) => ({
+          bondNumber,
+          amountPence,
+          drawMonth,
+        })),
+      };
+    },
   },
   {
     name: "check_recent_prizes",
     title: "Combined recent prizes",
     description:
       "Combine this month’s draw and the last six months of prizes, counting each matching prize once. Check for partial failures before using the total.",
-    method: "getPrizes",
+    lookup: (client: PremiumBondsClient) => client.getPrizes(),
   },
 ] as const;
 
@@ -95,7 +105,7 @@ function registerPrizeTool(
         },
       });
       try {
-        const result = await client[tool.method]();
+        const result = await tool.lookup(client);
         const partial =
           "checks" in result &&
           Object.values(result.checks).some((check) => check.status === "ERROR");
