@@ -22,7 +22,15 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npx wrangler deploy --dry-run --outdir .wrangler/worker-tests
-      - name: Test lookups in Workers
+      - name: Test lookups and structured logging in Workers
+        shell: bash
         run: |
           node test/workers/write-config.mjs
-          npm exec --yes --package=workerd@1.20261201.1 -- workerd test .wrangler/worker-tests/config.capnp
+          npm exec --yes --package=workerd@1.20261201.1 -- workerd test .wrangler/worker-tests/config.capnp 2>&1 | tee .wrangler/worker-tests/output.log
+          grep -Fq '"event":"premium_bonds.mcp.request.completed"' .wrangler/worker-tests/output.log
+          grep -Fq '"event":"premium_bonds.prize_lookup.completed"' .wrangler/worker-tests/output.log
+          grep -Fq 'MCP: Tool completed [check_this_month]' .wrangler/worker-tests/output.log
+          if grep -q '^STREAM:' .wrangler/worker-tests/output.log; then
+            echo "Unexpected Node stream diagnostics in Worker logs"
+            exit 1
+          fi

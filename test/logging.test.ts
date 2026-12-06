@@ -63,6 +63,7 @@ test("logs dedicated tool names and safe metadata for successful and failed look
     const allowedFields = [
       "level",
       "message",
+      "event",
       "timestamp",
       "reqId",
       "status",
@@ -73,10 +74,20 @@ test("logs dedicated tool names and safe metadata for successful and failed look
     ];
     assert.ok(Object.keys(record).every((field) => allowedFields.includes(field)));
   }
-  const lookupLogs = records.filter((record) => record.message === "Prize lookup completed");
-  const requestLogs = records.filter((record) => record.message === "MCP request completed");
+  const lookupLogs = records.filter(
+    (record) => record.event === "premium_bonds.prize_lookup.completed",
+  );
+  const requestLogs = records.filter(
+    (record) => record.event === "premium_bonds.mcp.request.completed",
+  );
   assert.equal(lookupLogs.length, 2);
   assert.equal(requestLogs.length, 2);
+  for (const record of lookupLogs) {
+    assert.equal(record.message, `MCP: Tool completed [${record.tool}]`);
+  }
+  for (const record of requestLogs) {
+    assert.equal(record.message, "MCP: Request completed");
+  }
   assert.deepEqual(lookupLogs.map(({ tool, outcome }) => [tool, outcome]).sort(), [
     ["check_last_six_months", "error"],
     ["check_this_month", "ok"],
