@@ -22,8 +22,6 @@ The server sends your holder’s number to NS&I for each check and does not stor
 
 Each tool requires a `holderNumbers` array with one to five distinct holder numbers. Use a one-item array for a single holder. Pass numbers as text to preserve leading zeroes. Duplicate entries are checked once, and results follow the order of first appearance.
 
-If upgrading an existing connection, remove the `Premium-Bonds-Holder-Number` header and pass the holder number in `holderNumbers` on each call.
-
 | Tool                                                                                          | What it checks          |
 | --------------------------------------------------------------------------------------------- | ----------------------- |
 | [`check_this_month`](https://premium-bonds-mcp.hdgsn.dev/tools/check-this-month/)             | This month’s draw       |
