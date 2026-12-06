@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { ErrorCode } from "premium-bonds-client";
 import winston from "winston";
+import type { McpRequestDetails } from "./request-details.js";
 import type { PrizeToolName } from "./server.js";
 
 export const requestContext = new AsyncLocalStorage<{ reqId: string }>();
@@ -29,9 +30,16 @@ function writeLog(
   }
 }
 
-export function logMcpRequest(status: number, durationMs: number): void {
+export function logMcpRequest(
+  { method, tool }: McpRequestDetails,
+  status: number,
+  durationMs: number,
+): void {
   const level = status >= 500 ? "error" : "info";
-  writeLog(level, "premium_bonds.mcp.request.completed", "MCP: Request completed", {
+  const operation = tool ? `${method} (${tool})` : method;
+  writeLog(level, "premium_bonds.mcp.request.completed", `[MCP] Request completed: ${operation}`, {
+    method,
+    tool,
     status,
     durationMs,
   });
@@ -43,7 +51,7 @@ export function logPrizeLookup(
   reason?: ErrorCode | "lookup_failed",
 ): void {
   const level = outcome === "ok" ? "info" : "warn";
-  writeLog(level, "premium_bonds.prize_lookup.completed", `MCP: Tool completed [${tool}]`, {
+  writeLog(level, "premium_bonds.prize_lookup.completed", `[MCP] Tool completed (${tool})`, {
     tool,
     outcome,
     reason,

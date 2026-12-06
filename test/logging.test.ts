@@ -69,6 +69,7 @@ test("logs dedicated tool names and safe metadata for successful and failed look
       "status",
       "durationMs",
       "tool",
+      "method",
       "outcome",
       "reason",
     ];
@@ -83,10 +84,13 @@ test("logs dedicated tool names and safe metadata for successful and failed look
   assert.equal(lookupLogs.length, 2);
   assert.equal(requestLogs.length, 2);
   for (const record of lookupLogs) {
-    assert.equal(record.message, `MCP: Tool completed [${record.tool}]`);
+    assert.equal(record.message, `[MCP] Tool completed (${record.tool})`);
   }
   for (const record of requestLogs) {
-    assert.equal(record.message, "MCP: Request completed");
+    const lookup = lookupLogs.find((lookup) => lookup.reqId === record.reqId);
+    assert.equal(record.method, "tools/call");
+    assert.equal(record.tool, lookup?.tool);
+    assert.equal(record.message, `[MCP] Request completed: tools/call (${record.tool})`);
   }
   assert.deepEqual(lookupLogs.map(({ tool, outcome }) => [tool, outcome]).sort(), [
     ["check_last_six_months", "error"],
@@ -107,4 +111,59 @@ test("logs dedicated tool names and safe metadata for successful and failed look
   ]) {
     assert.ok(!lines.join("\n").includes(privateValue));
   }
+});
+
+test("labels protocol requests without echoing unknown methods or tool names", async (t) => {
+  const lines: string[] = [];
+  t.mock.method(console, "log", (line: string) => lines.push(line));
+  const { default: worker } = await import("../src/index.ts");
+
+  const requests = [
+    {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "initialize",
+      params: {
+        protocolVersion: "2025-03-26",
+        capabilities: {},
+        clientInfo: { name: "test", version: "1" },
+      },
+    },
+    { jsonrpc: "2.0", method: "notifications/initialized" },
+    { jsonrpc: "2.0", id: 2, method: "tools/list" },
+    { jsonrpc: "2.0", id: 3, method: "private-method-marker" },
+    { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "private-tool-marker" } },
+    "{private-malformed-marker",
+  ];
+  for (const body of requests) {
+    const response = await worker.fetch(
+      new Request("https://premium-bonds-mcp.example/mcp", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json, text/event-stream",
+        },
+        body: typeof body === "string" ? body : JSON.stringify(body),
+      }),
+    );
+    await response.text();
+  }
+
+  const records = lines.map((line) => JSON.parse(line));
+  assert.deepEqual(
+    records.map(({ method, message, tool }) => [method, message, tool]),
+    [
+      ["initialize", "[MCP] Request completed: initialize", undefined],
+      [
+        "notifications/initialized",
+        "[MCP] Request completed: notifications/initialized",
+        undefined,
+      ],
+      ["tools/list", "[MCP] Request completed: tools/list", undefined],
+      ["unknown", "[MCP] Request completed: unknown", undefined],
+      ["tools/call", "[MCP] Request completed: tools/call", undefined],
+      ["unclassified", "[MCP] Request completed: unclassified", undefined],
+    ],
+  );
+  assert.doesNotMatch(lines.join("\n"), /private-(method|tool|malformed)-marker/);
 });

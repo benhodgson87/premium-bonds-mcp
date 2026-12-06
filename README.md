@@ -55,7 +55,7 @@ Run `npm run format` to apply formatting.
 
 ## Logging
 
-The Worker emits structured JSON with a stable `event` and a readable `message`. `premium_bonds.mcp.request.completed` records request timing and HTTP status. `premium_bonds.prize_lookup.completed` records the tool name and outcome. Its message includes the tool name, for example `MCP: Tool completed [check_this_month]`. Each request gets a generated correlation ID. Logs omit request headers and bodies, holder and bond numbers, prize results and raw upstream errors. Cloudflare invocation logs are disabled.
+The Worker emits structured JSON with a stable `event` and a readable `message`. `premium_bonds.mcp.request.completed` records the MCP method, known tool name when present, request timing and HTTP status. For example, `[MCP] Request completed: tools/call (check_this_month)`. `premium_bonds.prize_lookup.completed` records the tool name and outcome. Its message includes the tool name, for example `[MCP] Tool completed (check_this_month)`. Each request gets a generated correlation ID. Logs omit request headers and bodies, holder and bond numbers, prize results and raw upstream errors. Cloudflare invocation logs are disabled.
 
 ## Deployment
 

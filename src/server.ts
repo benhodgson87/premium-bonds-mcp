@@ -37,6 +37,10 @@ const prizeTools = [
 
 export type PrizeToolName = (typeof prizeTools)[number]["name"];
 
+export function isPrizeToolName(name: unknown): name is PrizeToolName {
+  return prizeTools.some((tool) => tool.name === name);
+}
+
 export function createServer(defaultHolderNumber: string | null = null): McpServer {
   const server = new McpServer({
     name: "premium-bonds-mcp",
