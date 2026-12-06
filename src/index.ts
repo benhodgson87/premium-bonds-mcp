@@ -45,7 +45,7 @@ async function handleMcpRequest(
   request: Request,
   observeMessage: NonNullable<WebStandardStreamableHTTPServerTransport["onmessage"]>,
 ): Promise<Response> {
-  const server = createServer(request.headers.get("Premium-Bonds-Holder-Number"));
+  const server = createServer();
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,

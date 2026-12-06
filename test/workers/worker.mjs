@@ -1,6 +1,6 @@
 import worker from "./index.js";
 
-async function checkThisMonth(holderNumber) {
+async function checkThisMonth(holderNumbers) {
   const request = new Request("https://premium-bonds-mcp.example/mcp", {
     method: "POST",
     headers: {
@@ -11,7 +11,7 @@ async function checkThisMonth(holderNumber) {
       jsonrpc: "2.0",
       id: 1,
       method: "tools/call",
-      params: { name: "check_this_month", arguments: { holderNumber } },
+      params: { name: "check_this_month", arguments: { holderNumbers } },
     }),
   });
   const response = await worker.fetch(request);
@@ -24,15 +24,22 @@ async function checkThisMonth(holderNumber) {
 
 export default {
   async test() {
-    const normal = await checkThisMonth("synthetic");
-    if (normal.structuredContent?.status !== "NO_WIN") {
+    const normal = await checkThisMonth(["synthetic", "synthetic-other"]);
+    if (
+      normal.isError ||
+      normal.structuredContent?.lookupStatus !== "complete" ||
+      normal.structuredContent.status !== "no_wins_found" ||
+      normal.structuredContent.holders.map((holder) => holder.holderNumber).join(",") !==
+        "synthetic,synthetic-other"
+    ) {
       throw new Error("The MCP could not complete a normal lookup in Workers");
     }
 
-    const redirect = await checkThisMonth("synthetic-redirect");
+    const redirect = await checkThisMonth(["synthetic-redirect"]);
     if (
       !redirect.isError ||
-      redirect.content?.[0]?.text !== "NS&I prize lookup failed (redirect)."
+      redirect.structuredContent?.lookupStatus !== "failed" ||
+      redirect.structuredContent.holders[0]?.error?.code !== "redirect"
     ) {
       throw new Error("The MCP did not report the upstream redirect");
     }
