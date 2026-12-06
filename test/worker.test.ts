@@ -59,10 +59,11 @@ test("returns the draw calendar without a holder number or an upstream request",
   assert.equal(response.status, 200);
   assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent);
   const { draws } = result.structuredContent;
-  assert.equal(draws.length, 12);
-  assert.deepEqual(draws[0], { drawMonth: "2027-01", drawDate: "2027-01-04" });
-  assert.deepEqual(draws[4], { drawMonth: "2027-05", drawDate: "2027-05-04" });
-  assert.deepEqual(draws[11], { drawMonth: "2027-12", drawDate: "2027-12-01" });
+  assert.equal(draws.length, 13);
+  assert.deepEqual(draws[0], { drawMonth: "2026-12", drawDate: "2026-12-01" });
+  assert.deepEqual(draws[1], { drawMonth: "2027-01", drawDate: "2027-01-04" });
+  assert.deepEqual(draws[5], { drawMonth: "2027-05", drawDate: "2027-05-04" });
+  assert.deepEqual(draws.at(-1), { drawMonth: "2027-12", drawDate: "2027-12-01" });
   assert.equal(fetch.mock.callCount(), 0);
 });
 
@@ -70,8 +71,9 @@ test("finds the next and most recent draw using the London date", async (t) => {
   const fetch = t.mock.method(globalThis, "fetch", async () => {
     throw new Error("Unexpected upstream request");
   });
-  t.mock.timers.enable({ apis: ["Date"], now: new Date("2027-01-03T23:59:59Z") });
+  t.mock.timers.enable({ apis: ["Date"], now: new Date("2026-11-30T23:59:59Z") });
 
+  const december2026 = { drawMonth: "2026-12", drawDate: "2026-12-01" };
   const january = { drawMonth: "2027-01", drawDate: "2027-01-04" };
   const july = { drawMonth: "2027-07", drawDate: "2027-07-01" };
   const august = { drawMonth: "2027-08", drawDate: "2027-08-02" };
@@ -79,7 +81,9 @@ test("finds the next and most recent draw using the London date", async (t) => {
   const december = { drawMonth: "2027-12", drawDate: "2027-12-01" };
 
   const cases = [
-    { now: "2027-01-03T23:59:59Z", next: january, recent: null },
+    { now: "2026-11-30T23:59:59Z", next: december2026, recent: null },
+    { now: "2026-12-01T00:00:00Z", next: january, recent: december2026 },
+    { now: "2027-01-03T23:59:59Z", next: january, recent: december2026 },
     { now: "2027-08-01T22:59:59Z", next: august, recent: july },
     { now: "2027-08-01T23:00:00Z", next: september, recent: august },
     { now: "2028-01-01T00:00:00Z", next: null, recent: december },

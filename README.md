@@ -34,7 +34,7 @@ Each prize lookup tool requires a `holderNumbers` array with one to five distinc
 
 Amounts are returned in pence, so `2500` means £25. Read `lookupStatus` before reporting the total. A total from a `partial` result may be incomplete, even if it is zero. A `failed` result has a null total. See the [lookup result reference](https://premium-bonds-mcp.hdgsn.dev/tools/#lookup-results).
 
-The three draw calendar tools require no input. The calendar currently covers 2027. Add future years in `src/draw-schedule.ts` as NS&I publishes them.
+The three draw calendar tools require no input. The calendar currently covers December 2026 to December 2027. Add future years in `src/draw-schedule.ts` as NS&I publishes them.
 
 ## Development
 

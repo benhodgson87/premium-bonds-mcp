@@ -1,5 +1,6 @@
 // Add each year's published NS&I draw dates here in chronological order.
 export const drawDates = {
+  "2026-12": "2026-12-01",
   "2027-01": "2027-01-04",
   "2027-02": "2027-02-01",
   "2027-03": "2027-03-01",
