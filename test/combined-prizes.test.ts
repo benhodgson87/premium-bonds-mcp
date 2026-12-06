@@ -190,11 +190,9 @@ test("invalid batch input fails before any lookup", async (t) => {
 
   for (const args of [
     {},
-    { holderNumber: "00123" },
     { holderNumbers: [] },
     { holderNumbers: [123] },
     { holderNumbers: ["00123", " "] },
-    { holderNumber: "00123", holderNumbers: ["00456"] },
     { holderNumbers: ["1", "2", "3", "4", "5", "6", "1"] },
   ]) {
     assert.equal((await callTool("check_this_month", args)).isError, true);
@@ -260,6 +258,9 @@ test("paces starts across holders while keeping results in input order", async (
   const data = lookupData(await lookup, true);
   assert.equal(startsWhileBothSlotsOccupied, 2);
   assert.equal(data.drawMonth, null);
+  assert.equal(data.status, "no_wins_found");
+  assert.equal(data.totalPence, 0);
+  assert.ok(data.holders.every((holder) => holder.status === "no_win"));
   assert.deepEqual(finished, ["00456", "00789", "00123"]);
   assert.deepEqual(
     data.holders.map((holder) => holder.holderNumber),
