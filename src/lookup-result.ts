@@ -2,24 +2,31 @@ import {
   PremiumBondsError,
   type ErrorCode,
   type LastSixMonthsResult,
+  type PrizeStatus,
   type PrizesResult,
   type ThisMonthsDrawResult,
 } from "premium-bonds-client";
 
-type PrizeResult =
-  | ThisMonthsDrawResult
-  | LastSixMonthsResult
+type PrizeResult<Status = PrizeStatus> =
+  | ((Omit<ThisMonthsDrawResult, "status"> | Omit<LastSixMonthsResult, "status">) & {
+      status: Status;
+    })
   | PrizesResult
   | Omit<LastSixMonthsResult, "status">;
 type LookupError = { code: ErrorCode | "lookup_failed"; httpStatus?: number };
 type RecentErrors = Partial<Record<keyof PrizesResult["checks"], LookupError>>;
 
 export type HolderResult = { holderNumber: string } & (
-  | (PrizeResult & { lookupStatus: "complete" })
+  | (PrizeResult<Lowercase<PrizeStatus>> & { lookupStatus: "complete" })
   | (PrizesResult & { lookupStatus: "partial"; errors: RecentErrors })
   | { lookupStatus: "failed"; totalPence: null; error: LookupError }
   | { lookupStatus: "failed"; totalPence: null; errors: RecentErrors }
 );
+
+const prizeStatuses = {
+  WIN: "win",
+  NO_WIN: "no_win",
+} as const satisfies Record<PrizeStatus, Lowercase<PrizeStatus>>;
 
 export function holderSuffix(holderNumber: string): string {
   return holderNumber.slice(Math.max(1, holderNumber.length - 4));
@@ -56,7 +63,10 @@ export async function checkHolder(
         };
       }
     }
-    return { ...result, holderNumber, lookupStatus: "complete" };
+    const holder = { holderNumber, lookupStatus: "complete" } as const;
+    return "status" in result
+      ? { ...result, ...holder, status: prizeStatuses[result.status] }
+      : { ...result, ...holder };
   } catch (error) {
     const failure = { holderNumber, lookupStatus: "failed", totalPence: null } as const;
     // The client rejects with errors in this-month, six-month order when both checks fail.

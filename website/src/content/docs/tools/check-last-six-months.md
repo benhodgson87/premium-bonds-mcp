@@ -24,7 +24,7 @@ The tool returns this JSON in `structuredContent`. The holder and bond numbers a
   "totalPence": 7500,
   "holders": [
     {
-      "status": "WIN",
+      "status": "win",
       "retrievedAt": "2026-12-06T09:30:00.000Z",
       "prizes": [
         {

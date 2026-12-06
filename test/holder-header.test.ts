@@ -52,7 +52,7 @@ test("uses the connection default for each request and permits an explicit overr
   assert.deepEqual(requestedHolders.sort(), ["00123", "00456", "00789"]);
   for (const result of results) {
     assert.equal(result.structuredContent.status, "no_wins_found");
-    assert.equal(result.structuredContent.holders[0].status, "NO_WIN");
+    assert.equal(result.structuredContent.holders[0].status, "no_win");
   }
   assert.deepEqual(
     results.map((result) => result.structuredContent.holders[0].holderNumber),

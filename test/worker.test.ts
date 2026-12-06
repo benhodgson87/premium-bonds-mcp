@@ -62,6 +62,7 @@ test("concurrent lookups retain each caller's holder and return normalised winni
       assert.equal(response.headers.get("cache-control"), "no-store");
       const result = (await response.json()).result.structuredContent;
       assert.equal(result.totalPence, 2500);
+      assert.equal(result.holders[0].status, "win");
       assert.equal(result.holders[0].prizes[0].bondNumber, "B-" + holderNumber);
     }),
   );

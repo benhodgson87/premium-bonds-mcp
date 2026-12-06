@@ -42,4 +42,6 @@ The top-level `status` describes the winnings from completed checks. It can be `
 
 Each entry in `holders` has its own `lookupStatus` and total, with prizes and check details for that holder. This structure also applies to single-holder requests. Single-period tools put a failed lookup under `error`. The combined tool identifies failed checks under `errors.thisMonth` and `errors.lastSixMonths`. Holder numbers from the request header appear masked in the response.
 
+This month’s draw and six-month history return a holder-level `status` of `win` or `no_win` when the lookup succeeds.
+
 Partial and failed lookups start with a plain-English MCP text block, followed by JSON. The JSON also appears in `structuredContent`. The MCP result marks failed lookups and invalid inputs with `isError: true`. Partial lookups have `isError: false`.
