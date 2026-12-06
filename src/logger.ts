@@ -14,11 +14,12 @@ type LookupOutcome = "ok" | "partial" | "error" | "invalid_input";
 
 function writeLog(
   level: LogLevel,
-  message: LogEvent,
+  event: LogEvent,
+  message: string,
   metadata: Record<string, string | number | undefined>,
 ): void {
   const log = formatter.transform(
-    { level, message, reqId: requestContext.getStore()?.reqId, ...metadata },
+    { level, event, message, reqId: requestContext.getStore()?.reqId, ...metadata },
     formatter.options,
   );
 
@@ -30,7 +31,10 @@ function writeLog(
 
 export function logMcpRequest(status: number, durationMs: number): void {
   const level = status >= 500 ? "error" : "info";
-  writeLog(level, "premium_bonds.mcp.request.completed", { status, durationMs });
+  writeLog(level, "premium_bonds.mcp.request.completed", "MCP: Request completed", {
+    status,
+    durationMs,
+  });
 }
 
 export function logPrizeLookup(
@@ -39,5 +43,9 @@ export function logPrizeLookup(
   reason?: ErrorCode | "lookup_failed",
 ): void {
   const level = outcome === "ok" ? "info" : "warn";
-  writeLog(level, "premium_bonds.prize_lookup.completed", { tool, outcome, reason });
+  writeLog(level, "premium_bonds.prize_lookup.completed", `MCP: Tool completed [${tool}]`, {
+    tool,
+    outcome,
+    reason,
+  });
 }
