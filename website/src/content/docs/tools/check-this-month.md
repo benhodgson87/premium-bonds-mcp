@@ -11,7 +11,7 @@ Supply one or more [holder numbers](/tools/#tool-input).
 
 ## Reading the result
 
-Each holder result includes the draw month when NS&I provides it, plus any prizes and their amounts in pence. Use [`lookupStatus`](/tools/#lookup-results) before reporting the total.
+Each holder result includes its reported draw month and any prizes. The top-level `drawMonth` is set when the months supplied by NS&I agree. It is `null` when none are supplied or the reported months differ. Use [`lookupStatus`](/tools/#lookup-results) before reporting the total.
 
 ## Example response
 
@@ -22,6 +22,7 @@ The tool returns this JSON in `structuredContent`. The holder and bond numbers a
   "lookupStatus": "complete",
   "status": "wins_found",
   "totalPence": 2500,
+  "drawMonth": "2026-12",
   "holders": [
     {
       "status": "win",

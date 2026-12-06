@@ -11,7 +11,7 @@ test("logs dedicated tool names and safe metadata for successful and failed look
   t.mock.method(console, "error", capture);
   const { default: worker } = await import("../src/index.ts");
 
-  const holderFromHeader = "synthetic-header-holder";
+  const successfulHolder = "synthetic-success-holder";
   const holderFromArgument = "synthetic-argument-holder";
   const bondNumber = "synthetic-prize-bond";
   const rawResponseMarker = "synthetic-upstream-body";
@@ -39,19 +39,18 @@ test("logs dedicated tool names and safe metadata for successful and failed look
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json, text/event-stream",
-          "Premium-Bonds-Holder-Number": holderFromHeader,
         },
         body: JSON.stringify({
           jsonrpc: "2.0",
           id: 1,
           method: "tools/call",
-          params: { name, arguments: { holderNumber } },
+          params: { name, arguments: { holderNumbers: [holderNumber] } },
         }),
       }),
     );
 
   const [success, failure] = await Promise.all([
-    lookUp("check_this_month"),
+    lookUp("check_this_month", successfulHolder),
     lookUp("check_last_six_months", holderFromArgument),
   ]);
   const successResult = (await success.json()).result;
@@ -73,6 +72,9 @@ test("logs dedicated tool names and safe metadata for successful and failed look
       "method",
       "outcome",
       "reason",
+      "holderCount",
+      "successfulCheckCount",
+      "failedCheckCount",
     ];
     assert.ok(Object.keys(record).every((field) => allowedFields.includes(field)));
   }
@@ -103,8 +105,23 @@ test("logs dedicated tool names and safe metadata for successful and failed look
     requestLogs.map((record) => record.reqId).sort(),
   );
   assert.equal(lookupLogs.find((record) => record.outcome === "error")?.reason, "network");
+  assert.deepEqual(
+    lookupLogs
+      .map(({ tool, holderCount, successfulCheckCount, failedCheckCount }) => [
+        tool,
+        holderCount,
+        successfulCheckCount,
+        failedCheckCount,
+      ])
+      .sort(),
+    [
+      ["check_last_six_months", 1, 0, 1],
+      ["check_this_month", 1, 1, 0],
+    ],
+  );
+  assert.ok(lookupLogs.every((record) => Number.isFinite(record.durationMs)));
   for (const privateValue of [
-    holderFromHeader,
+    successfulHolder,
     holderFromArgument,
     bondNumber,
     rawResponseMarker,

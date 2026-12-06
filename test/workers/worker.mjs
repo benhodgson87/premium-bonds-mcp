@@ -1,6 +1,6 @@
 import worker from "./index.js";
 
-async function checkThisMonth(holderNumber) {
+async function checkThisMonth(holderNumbers) {
   const request = new Request("https://premium-bonds-mcp.example/mcp", {
     method: "POST",
     headers: {
@@ -11,7 +11,7 @@ async function checkThisMonth(holderNumber) {
       jsonrpc: "2.0",
       id: 1,
       method: "tools/call",
-      params: { name: "check_this_month", arguments: { holderNumber } },
+      params: { name: "check_this_month", arguments: { holderNumbers } },
     }),
   });
   const response = await worker.fetch(request);
@@ -24,16 +24,18 @@ async function checkThisMonth(holderNumber) {
 
 export default {
   async test() {
-    const normal = await checkThisMonth("synthetic");
+    const normal = await checkThisMonth(["synthetic", "synthetic-other"]);
     if (
       normal.isError ||
       normal.structuredContent?.lookupStatus !== "complete" ||
-      normal.structuredContent.status !== "no_wins_found"
+      normal.structuredContent.status !== "no_wins_found" ||
+      normal.structuredContent.holders.map((holder) => holder.holderNumber).join(",") !==
+        "synthetic,synthetic-other"
     ) {
       throw new Error("The MCP could not complete a normal lookup in Workers");
     }
 
-    const redirect = await checkThisMonth("synthetic-redirect");
+    const redirect = await checkThisMonth(["synthetic-redirect"]);
     if (
       !redirect.isError ||
       redirect.structuredContent?.lookupStatus !== "failed" ||

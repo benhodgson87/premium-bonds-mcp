@@ -34,7 +34,8 @@ The tool returns this JSON in `structuredContent`. The holder and bond numbers a
       ],
       "totalPence": 2500,
       "holderNumber": "002345678",
-      "lookupStatus": "complete"
+      "lookupStatus": "complete",
+      "status": "win"
     }
   ]
 }

@@ -49,6 +49,7 @@ The first MCP text block summarises the partial result. The JSON follows in a se
       "totalPence": 5000,
       "holderNumber": "002345678",
       "lookupStatus": "partial",
+      "status": "win",
       "errors": {
         "thisMonth": {
           "code": "timeout"

@@ -12,15 +12,15 @@ description: Browse the available Premium Bonds MCP tools.
 
 ## Tool input
 
-Every tool accepts one `holderNumber` or an array of up to ten `holderNumbers`. Pass numbers as strings to retain leading zeroes. Duplicate entries are checked once. An explicit argument takes precedence over the `Premium-Bonds-Holder-Number` request header.
+Every tool requires a `holderNumbers` array with one to five distinct holder numbers. Use strings to preserve leading zeroes. The server trims surrounding whitespace and checks duplicate entries once. Holder results follow the order of first appearance.
 
 ```json
 {
-  "holderNumber": "YOUR_HOLDER_NUMBER"
+  "holderNumbers": ["002345678"]
 }
 ```
 
-To check more than one holder in a call, pass an array.
+Include additional numbers in the same array to check multiple holders.
 
 ```json
 {
@@ -40,8 +40,8 @@ Prize amounts and totals are in pence. A value of `2500` means £25. Read `looku
 
 The top-level `status` describes the winnings from completed checks. It can be `wins_found`, `no_wins_found` or `unknown`. Report a confirmed no-win result only when `lookupStatus` is `complete`. For example, a zero total with `partial` means there were no wins in the checks that finished and some checks could not be completed.
 
-Each entry in `holders` has its own `lookupStatus` and total, with prizes and check details for that holder. This structure also applies to single-holder requests. Single-period tools put a failed lookup under `error`. The combined tool identifies failed checks under `errors.thisMonth` and `errors.lastSixMonths`. Holder numbers from the request header appear masked in the response.
+Each entry in `holders` includes the holder number, its own `lookupStatus` and total, and any prizes and check details. Single-period tools put a failed lookup under `error`. The combined tool identifies failed checks under `errors.thisMonth` and `errors.lastSixMonths`.
 
-This month’s draw and six-month history return a holder-level `status` of `win` or `no_win` when the lookup succeeds.
+Each holder has a `status` of `win` when a prize is confirmed, `no_win` when every check completed without a prize, or `unknown` when checks are incomplete and no prize was confirmed.
 
 Partial and failed lookups start with a plain-English MCP text block, followed by JSON. The JSON also appears in `structuredContent`. The MCP result marks failed lookups and invalid inputs with `isError: true`. Partial lookups have `isError: false`.

@@ -2,17 +2,23 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { PremiumBondsClient } from "premium-bonds-client";
 import { z } from "zod";
 import { logPrizeLookup } from "./logger.js";
-import {
-  checkHolder,
-  formatLookupResult,
-  holderSuffix,
-  type HolderResult,
-} from "./lookup-result.js";
+import { checkHolder, formatLookupResult, type HolderResult } from "./lookup-result.js";
 
 const serverVersion = "0.3.1"; // x-release-please-version
 
-const holderNumberSchema = z.string().trim().min(1).max(64);
-const maxHolders = 10;
+const maxHolders = 5;
+const maxConcurrentHolders = 2;
+const upstreamIntervalMs = 250;
+const prizeToolInput = z
+  .object({
+    holderNumbers: z
+      .array(z.string().trim().min(1).max(64))
+      .min(1)
+      .describe(
+        "One or more NS&I holder numbers as text, with up to five distinct numbers. Use a one-item array for a single holder.",
+      ),
+  })
+  .strict();
 
 const prizeTools = [
   {
@@ -62,41 +68,25 @@ export function isPrizeToolName(name: unknown): name is PrizeToolName {
   return prizeTools.some((tool) => tool.name === name);
 }
 
-export function createServer(defaultHolderNumber: string | null = null): McpServer {
+export function createServer(): McpServer {
   const server = new McpServer({
     name: "premium-bonds-mcp",
     version: serverVersion,
   });
   for (const tool of prizeTools) {
-    registerPrizeTool(server, tool, defaultHolderNumber);
+    registerPrizeTool(server, tool);
   }
 
   return server;
 }
 
-function registerPrizeTool(
-  server: McpServer,
-  tool: (typeof prizeTools)[number],
-  defaultHolderNumber: string | null,
-): void {
+function registerPrizeTool(server: McpServer, tool: (typeof prizeTools)[number]): void {
   server.registerTool(
     tool.name,
     {
       title: tool.title,
       description: tool.description,
-      inputSchema: {
-        holderNumber: holderNumberSchema
-          .optional()
-          .describe(
-            "Your NS&I holder’s number as text. If omitted, the server uses the `Premium-Bonds-Holder-Number` request header.",
-          ),
-        holderNumbers: z
-          .array(holderNumberSchema)
-          .min(1)
-          .max(maxHolders)
-          .optional()
-          .describe("NS&I holder numbers as text. Supply either holderNumbers or holderNumber."),
-      },
+      inputSchema: prizeToolInput,
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -104,56 +94,92 @@ function registerPrizeTool(
         openWorldHint: true,
       },
     },
-    async ({ holderNumber, holderNumbers }) => {
-      if (holderNumber !== undefined && holderNumbers !== undefined) {
-        logPrizeLookup(tool.name, "invalid_input");
-        return invalidInput("Supply either holderNumber or holderNumbers.");
-      }
-
-      const selectedHolderNumber = holderNumber ?? defaultHolderNumber;
-      const parsedHolderNumber = holderNumberSchema.safeParse(selectedHolderNumber);
-      const selectedHolders =
-        holderNumbers ?? (parsedHolderNumber.success ? [parsedHolderNumber.data] : null);
-      if (selectedHolders === null) {
-        logPrizeLookup(tool.name, "invalid_input");
-        const message =
-          selectedHolderNumber === null
-            ? "Supply your NS&I holder’s number as holderNumber or configure the Premium-Bonds-Holder-Number header."
-            : "The configured NS&I holder’s number must be non-empty text of at most 64 characters.";
-        return invalidInput(message);
-      }
-
-      const fromHeader = holderNumber === undefined && holderNumbers === undefined;
-      const holders: HolderResult[] = [];
-      for (const number of new Set(selectedHolders)) {
-        const holder = fromHeader ? `…${holderSuffix(number)}` : number;
-        const client = new PremiumBondsClient({
-          holderNumber: number,
-          fetch: (url, options) => {
-            const headers = new Headers(options?.headers);
-            headers.set(
-              "User-Agent",
-              `premium-bonds-mcp/${serverVersion} (+https://premium-bonds-mcp.hdgsn.dev/)`,
-            );
-            return fetch(url, { ...options, headers });
-          },
+    async ({ holderNumbers }) => {
+      const startedAt = Date.now();
+      const selectedHolders = [...new Set(holderNumbers)];
+      if (selectedHolders.length > maxHolders) {
+        logPrizeLookup(tool.name, "invalid_input", {
+          holderCount: selectedHolders.length,
+          successfulCheckCount: 0,
+          failedCheckCount: 0,
+          durationMs: Date.now() - startedAt,
         });
-        holders.push(
-          await checkHolder(holder, () => tool.lookup(client), tool.name === "check_recent_prizes"),
-        );
+        return invalidInput("Supply up to five distinct NS&I holder numbers in holderNumbers.");
       }
 
-      const { response, reason } = formatLookupResult(holders, tool.subject);
+      const holders = await lookupHolders(tool, selectedHolders);
+      const { response, reason, successfulCheckCount, failedCheckCount } = formatLookupResult(
+        holders,
+        tool.name,
+        tool.subject,
+      );
       const { lookupStatus } = response.structuredContent;
       const outcomes = {
         complete: "ok",
         partial: "partial",
         failed: "error",
       } as const;
-      logPrizeLookup(tool.name, outcomes[lookupStatus], reason);
+      logPrizeLookup(tool.name, outcomes[lookupStatus], {
+        reason,
+        holderCount: holders.length,
+        successfulCheckCount,
+        failedCheckCount,
+        durationMs: Date.now() - startedAt,
+      });
       return response;
     },
   );
+}
+
+async function lookupHolders(
+  tool: (typeof prizeTools)[number],
+  holderNumbers: string[],
+): Promise<HolderResult[]> {
+  const pacedFetch = createPacedFetch();
+  const pending = holderNumbers.entries();
+  const holders: HolderResult[] = [];
+  async function lookupNext() {
+    for (const [index, holderNumber] of pending) {
+      const client = new PremiumBondsClient({
+        holderNumber,
+        // Share the start-to-start interval across all clients in this tool call.
+        minIntervalMs: 0,
+        fetch: pacedFetch,
+      });
+      holders[index] = await checkHolder(
+        holderNumber,
+        () => tool.lookup(client),
+        tool.name === "check_recent_prizes",
+      );
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(maxConcurrentHolders, holderNumbers.length) }, lookupNext),
+  );
+  return holders;
+}
+
+function createPacedFetch(): typeof fetch {
+  let previousStart = Promise.resolve();
+  let lastStartedAt = -Infinity;
+  return async (url, options) => {
+    const headers = new Headers(options?.headers);
+    headers.set(
+      "User-Agent",
+      `premium-bonds-mcp/${serverVersion} (+https://premium-bonds-mcp.hdgsn.dev/)`,
+    );
+    const start = previousStart.then(async () => {
+      const earliestStartAt = lastStartedAt + upstreamIntervalMs;
+      while (Date.now() < earliestStartAt) {
+        await new Promise((resolve) => setTimeout(resolve, earliestStartAt - Date.now()));
+      }
+      lastStartedAt = Date.now();
+    });
+    previousStart = start;
+    await start;
+    options?.signal?.throwIfAborted();
+    return fetch(url, { ...options, headers });
+  };
 }
 
 function invalidInput(message: string) {

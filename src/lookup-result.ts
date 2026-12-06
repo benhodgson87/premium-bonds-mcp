@@ -2,33 +2,28 @@ import {
   PremiumBondsError,
   type ErrorCode,
   type LastSixMonthsResult,
-  type PrizeStatus,
   type PrizesResult,
   type ThisMonthsDrawResult,
 } from "premium-bonds-client";
+import type { PrizeToolName } from "./server.js";
 
-type PrizeResult<Status = PrizeStatus> =
-  | ((Omit<ThisMonthsDrawResult, "status"> | Omit<LastSixMonthsResult, "status">) & {
-      status: Status;
-    })
+type PrizeDetails =
+  | Omit<ThisMonthsDrawResult, "status">
   | PrizesResult
   | Omit<LastSixMonthsResult, "status">;
 type LookupError = { code: ErrorCode | "lookup_failed"; httpStatus?: number };
 type RecentErrors = Partial<Record<keyof PrizesResult["checks"], LookupError>>;
 
 export type HolderResult = { holderNumber: string } & (
-  | (PrizeResult<Lowercase<PrizeStatus>> & { lookupStatus: "complete" })
-  | (PrizesResult & { lookupStatus: "partial"; errors: RecentErrors })
-  | { lookupStatus: "failed"; totalPence: null; error: LookupError }
-  | { lookupStatus: "failed"; totalPence: null; errors: RecentErrors }
+  | (PrizeDetails & { lookupStatus: "complete"; status: "win" | "no_win" })
+  | (PrizesResult & { lookupStatus: "partial"; status: "win" | "unknown"; errors: RecentErrors })
+  | ({ lookupStatus: "failed"; status: "unknown"; totalPence: null } & (
+      | { error: LookupError }
+      | { errors: RecentErrors }
+    ))
 );
 
-const prizeStatuses = {
-  WIN: "win",
-  NO_WIN: "no_win",
-} as const satisfies Record<PrizeStatus, Lowercase<PrizeStatus>>;
-
-export function holderSuffix(holderNumber: string): string {
+function holderSuffix(holderNumber: string): string {
   return holderNumber.slice(Math.max(1, holderNumber.length - 4));
 }
 
@@ -44,7 +39,7 @@ function lookupError(error: unknown): LookupError {
 
 export async function checkHolder(
   holderNumber: string,
-  lookup: () => Promise<PrizeResult>,
+  lookup: () => Promise<PrizeDetails>,
   isRecent: boolean,
 ): Promise<HolderResult> {
   try {
@@ -56,6 +51,7 @@ export async function checkHolder(
           ...result,
           holderNumber,
           lookupStatus: "partial",
+          status: result.prizes.length > 0 ? "win" : "unknown",
           errors: {
             ...(thisMonth.status === "ERROR" && { thisMonth: thisMonth.error }),
             ...(lastSixMonths.status === "ERROR" && { lastSixMonths: lastSixMonths.error }),
@@ -63,12 +59,19 @@ export async function checkHolder(
         };
       }
     }
-    const holder = { holderNumber, lookupStatus: "complete" } as const;
-    return "status" in result
-      ? { ...result, ...holder, status: prizeStatuses[result.status] }
-      : { ...result, ...holder };
+    return {
+      ...result,
+      holderNumber,
+      lookupStatus: "complete",
+      status: result.prizes.length > 0 ? "win" : "no_win",
+    };
   } catch (error) {
-    const failure = { holderNumber, lookupStatus: "failed", totalPence: null } as const;
+    const failure = {
+      holderNumber,
+      lookupStatus: "failed",
+      status: "unknown",
+      totalPence: null,
+    } as const;
     // The client rejects with errors in this-month, six-month order when both checks fail.
     if (isRecent && error instanceof AggregateError && error.errors.length === 2) {
       return {
@@ -85,7 +88,7 @@ export async function checkHolder(
 
 const sterling = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
 
-export function formatLookupResult(holders: HolderResult[], subject: string) {
+export function formatLookupResult(holders: HolderResult[], tool: PrizeToolName, subject: string) {
   const hasSuccess = holders.some((holder) => holder.lookupStatus !== "failed");
   const lookupStatus = holders.every((holder) => holder.lookupStatus === "complete")
     ? "complete"
@@ -95,18 +98,38 @@ export function formatLookupResult(holders: HolderResult[], subject: string) {
   const totalPence = hasSuccess
     ? holders.reduce((total, holder) => total + (holder.totalPence ?? 0), 0)
     : null;
-  const hasPrizes = holders.some((holder) => "prizes" in holder && holder.prizes.length > 0);
+  const hasPrizes = holders.some((holder) => holder.status === "win");
   const status = !hasSuccess ? "unknown" : hasPrizes ? "wins_found" : "no_wins_found";
+
+  const checksPerHolder = tool === "check_recent_prizes" ? 2 : 1;
+  const failedCheckCount = holders.reduce((count, holder) => {
+    if (holder.lookupStatus === "failed") {
+      return count + checksPerHolder;
+    }
+    if (holder.lookupStatus === "partial") {
+      return count + Object.keys(holder.errors).length;
+    }
+    return count;
+  }, 0);
+  const counts = {
+    failedCheckCount,
+    successfulCheckCount: holders.length * checksPerHolder - failedCheckCount,
+  };
 
   const structuredContent = {
     lookupStatus,
     status,
     totalPence,
+    ...(tool === "check_this_month" && { drawMonth: agreedDrawMonth(holders) }),
     holders,
   } as const;
   const json = { type: "text", text: JSON.stringify(structuredContent) } as const;
   if (lookupStatus === "complete") {
-    return { response: { isError: false, content: [json], structuredContent } };
+    return {
+      ...counts,
+      reason: undefined,
+      response: { isError: false, content: [json], structuredContent },
+    };
   }
 
   const failures = holders.flatMap((holder, i) =>
@@ -124,6 +147,7 @@ export function formatLookupResult(holders: HolderResult[], subject: string) {
     ...(hasSuccess ? ["The total may be incomplete."] : []),
   ].join(" ");
   return {
+    ...counts,
     reason: failures[0]?.code,
     response: {
       isError: lookupStatus === "failed",
@@ -131,6 +155,15 @@ export function formatLookupResult(holders: HolderResult[], subject: string) {
       structuredContent,
     },
   };
+}
+
+function agreedDrawMonth(holders: HolderResult[]): string | null {
+  const months = new Set(
+    holders.flatMap((holder) =>
+      "drawMonth" in holder && holder.drawMonth ? [holder.drawMonth] : [],
+    ),
+  );
+  return months.size === 1 ? [...months][0] : null;
 }
 
 function describeFailures(holder: HolderResult, subject: string, position?: number) {

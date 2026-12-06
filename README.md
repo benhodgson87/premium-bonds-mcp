@@ -16,13 +16,13 @@ Add a remote MCP server in your AI app with these settings.
 
 Once connected, ask “Did I win anything in this month’s Premium Bonds draw?” Provide your holder’s number when prompted.
 
-To use the same holder for each check, configure the `Premium-Bonds-Holder-Number` request header. If your app supports headers from environment variables, set the header name to `Premium-Bonds-Holder-Number` and map it to `PREMIUM_BONDS_HOLDER_NUMBER`. Keep the holder’s number in the environment variable and leave the bearer token field empty.
-
 The server sends your holder’s number to NS&I for each check and does not store it. Your AI app may retain it in your conversation history.
 
 ## Tool reference
 
-Each tool accepts a single `holderNumber` or up to ten `holderNumbers` in an array. Pass numbers as text to preserve leading zeroes. An explicit argument overrides the `Premium-Bonds-Holder-Number` header.
+Each tool requires a `holderNumbers` array with one to five distinct holder numbers. Use a one-item array for a single holder. Pass numbers as text to preserve leading zeroes. Duplicate entries are checked once, and results follow the order of first appearance.
+
+If upgrading an existing connection, remove the `Premium-Bonds-Holder-Number` header and pass the holder number in `holderNumbers` on each call.
 
 | Tool                                                                                          | What it checks          |
 | --------------------------------------------------------------------------------------------- | ----------------------- |
@@ -55,7 +55,7 @@ Run `npm run format` to apply formatting.
 
 ## Logging
 
-The Worker emits structured JSON with a stable `event` and a readable `message`. `premium_bonds.mcp.request.completed` records the MCP method, known tool name when present, request timing and HTTP status. For example, `[MCP] Request completed: tools/call (check_this_month)`. `premium_bonds.prize_lookup.completed` records the tool name and outcome. Its message includes the tool name, for example `[MCP] Tool completed (check_this_month)`. Each request gets a generated correlation ID. Logs omit request headers and bodies, holder and bond numbers, prize results and raw upstream errors. Cloudflare invocation logs are disabled.
+The Worker emits structured JSON with a stable `event` and a readable `message`. `premium_bonds.mcp.request.completed` records the MCP method, known tool name when present, request timing and HTTP status. `premium_bonds.prize_lookup.completed` records the tool name, distinct holder count, successful and failed check counts, lookup duration and outcome. Each request gets a generated correlation ID. Logs omit request headers and bodies, holder and bond numbers, prize results and raw upstream errors. Cloudflare invocation logs are disabled.
 
 ## Deployment
 

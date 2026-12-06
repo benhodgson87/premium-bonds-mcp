@@ -48,12 +48,18 @@ export function logMcpRequest(
 export function logPrizeLookup(
   tool: PrizeToolName,
   outcome: LookupOutcome,
-  reason?: ErrorCode | "lookup_failed",
+  batch: {
+    reason?: ErrorCode | "lookup_failed";
+    holderCount: number;
+    successfulCheckCount: number;
+    failedCheckCount: number;
+    durationMs: number;
+  },
 ): void {
   const level = outcome === "ok" ? "info" : "warn";
   writeLog(level, "premium_bonds.prize_lookup.completed", `[MCP] Tool completed (${tool})`, {
     tool,
     outcome,
-    reason,
+    ...batch,
   });
 }

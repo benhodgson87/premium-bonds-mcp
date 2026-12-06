@@ -32,11 +32,8 @@ test("agents can initialise and discover the read-only tool without credentials"
   );
   for (const tool of tools) {
     assert.equal(tool.annotations.readOnlyHint, true);
-    assert.deepEqual(Object.keys(tool.inputSchema.properties), ["holderNumber", "holderNumbers"]);
-    assert.match(
-      tool.inputSchema.properties.holderNumber.description,
-      /Premium-Bonds-Holder-Number/,
-    );
+    assert.deepEqual(Object.keys(tool.inputSchema.properties), ["holderNumbers"]);
+    assert.deepEqual(tool.inputSchema.required, ["holderNumbers"]);
   }
 });
 
@@ -57,7 +54,7 @@ test("concurrent lookups retain each caller's holder and return normalised winni
     ["00123", "00456"].map(async (holderNumber) => {
       const response = await sendRpcRequest("tools/call", {
         name: "check_last_six_months",
-        arguments: { holderNumber },
+        arguments: { holderNumbers: [holderNumber] },
       });
       assert.equal(response.headers.get("cache-control"), "no-store");
       const result = (await response.json()).result.structuredContent;
