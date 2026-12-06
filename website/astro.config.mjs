@@ -19,6 +19,8 @@ export default defineConfig({
             { slug: "tools/check-unclaimed-prizes" },
             { slug: "tools/check-recent-prizes" },
             { slug: "tools/get-draw-dates" },
+            { slug: "tools/get-next-draw-date" },
+            { slug: "tools/get-most-recent-draw-date" },
           ],
         },
       ],

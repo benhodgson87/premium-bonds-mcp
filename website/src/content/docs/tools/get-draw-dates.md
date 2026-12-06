@@ -3,7 +3,7 @@ title: get_draw_dates
 description: Retrieve the published NS&I Premium Bonds draw calendar.
 ---
 
-Retrieve the published Premium Bonds draw dates in chronological order. The calendar currently covers January to December 2027.
+Retrieve the published Premium Bonds draw dates in chronological order. The calendar currently covers January to December 2027. For a single date, use [`get_next_draw_date`](/tools/get-next-draw-date/) or [`get_most_recent_draw_date`](/tools/get-most-recent-draw-date/).
 
 ## Tool input
 

@@ -34,11 +34,13 @@ test("agents can initialise and discover the read-only tools without credentials
       "check_unclaimed_prizes",
       "check_recent_prizes",
       "get_draw_dates",
+      "get_next_draw_date",
+      "get_most_recent_draw_date",
     ],
   );
   for (const tool of tools) {
     assert.equal(tool.annotations.readOnlyHint, true);
-    if (tool.name === "get_draw_dates") {
+    if (tool.name.startsWith("get_")) {
       assert.deepEqual(tool.inputSchema.required ?? [], []);
     } else {
       assert.deepEqual(Object.keys(tool.inputSchema.properties), ["holderNumbers"]);
@@ -61,6 +63,41 @@ test("returns the draw calendar without a holder number or an upstream request",
   assert.deepEqual(draws[0], { drawMonth: "2027-01", drawDate: "2027-01-04" });
   assert.deepEqual(draws[4], { drawMonth: "2027-05", drawDate: "2027-05-04" });
   assert.deepEqual(draws[11], { drawMonth: "2027-12", drawDate: "2027-12-01" });
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test("finds the next and most recent draw using the London date", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async () => {
+    throw new Error("Unexpected upstream request");
+  });
+  t.mock.timers.enable({ apis: ["Date"], now: new Date("2027-01-03T23:59:59Z") });
+
+  const january = { drawMonth: "2027-01", drawDate: "2027-01-04" };
+  const july = { drawMonth: "2027-07", drawDate: "2027-07-01" };
+  const august = { drawMonth: "2027-08", drawDate: "2027-08-02" };
+  const september = { drawMonth: "2027-09", drawDate: "2027-09-01" };
+  const december = { drawMonth: "2027-12", drawDate: "2027-12-01" };
+
+  const cases = [
+    { now: "2027-01-03T23:59:59Z", next: january, recent: null },
+    { now: "2027-08-01T22:59:59Z", next: august, recent: july },
+    { now: "2027-08-01T23:00:00Z", next: september, recent: august },
+    { now: "2028-01-01T00:00:00Z", next: null, recent: december },
+  ];
+
+  for (const { now, next, recent } of cases) {
+    t.mock.timers.setTime(Date.parse(now));
+    for (const [name, draw] of [
+      ["get_next_draw_date", next],
+      ["get_most_recent_draw_date", recent],
+    ]) {
+      const response = await sendRpcRequest("tools/call", { name });
+      const { result } = await response.json();
+      assert.equal(response.status, 200);
+      assert.deepEqual(result.structuredContent, { draw }, `${name} at ${now}`);
+      assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent);
+    }
+  }
   assert.equal(fetch.mock.callCount(), 0);
 });
 

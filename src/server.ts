@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { PremiumBondsClient } from "premium-bonds-client";
 import { z } from "zod";
-import { draws } from "./draw-dates.js";
+import { draws, getMostRecentDraw, getNextDraw } from "./draw-dates.js";
 import { logPrizeLookup } from "./logger.js";
 import { checkHolder, formatLookupResult, type HolderResult } from "./lookup-result.js";
 
@@ -65,12 +65,36 @@ const prizeTools = [
 
 export type PrizeToolName = (typeof prizeTools)[number]["name"];
 
-const drawDatesToolName = "get_draw_dates";
+const drawTools = [
+  {
+    name: "get_draw_dates",
+    title: "Premium Bonds draw dates",
+    description:
+      "Get all published Premium Bonds draw dates held in the calendar. No holder number is needed.",
+    lookup: () => ({ draws }),
+  },
+  {
+    name: "get_next_draw_date",
+    title: "Next Premium Bonds draw",
+    description:
+      "Get the first scheduled draw after today in London, or null if the calendar has no later draw.",
+    lookup: () => ({ draw: getNextDraw() }),
+  },
+  {
+    name: "get_most_recent_draw_date",
+    title: "Most recent Premium Bonds draw",
+    description:
+      "Get the latest scheduled draw on or before today in London, or null if the calendar has no such draw.",
+    lookup: () => ({ draw: getMostRecentDraw() }),
+  },
+] as const;
 
-export type ToolName = PrizeToolName | typeof drawDatesToolName;
+export type ToolName = PrizeToolName | (typeof drawTools)[number]["name"];
 
 export function isToolName(name: unknown): name is ToolName {
-  return name === drawDatesToolName || prizeTools.some((tool) => tool.name === name);
+  return (
+    prizeTools.some((tool) => tool.name === name) || drawTools.some((tool) => tool.name === name)
+  );
 }
 
 export function createServer(): McpServer {
@@ -82,27 +106,28 @@ export function createServer(): McpServer {
     registerPrizeTool(server, tool);
   }
 
-  server.registerTool(
-    drawDatesToolName,
-    {
-      title: "Premium Bonds draw dates",
-      description:
-        "Get all published Premium Bonds draw dates held in the calendar. No holder number is needed.",
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: false,
+  for (const { name, title, description, lookup } of drawTools) {
+    server.registerTool(
+      name,
+      {
+        title,
+        description,
+        annotations: {
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false,
+        },
       },
-    },
-    () => {
-      const structuredContent = { draws };
-      return {
-        content: [{ type: "text", text: JSON.stringify(structuredContent) }],
-        structuredContent,
-      };
-    },
-  );
+      () => {
+        const structuredContent = lookup();
+        return {
+          content: [{ type: "text", text: JSON.stringify(structuredContent) }],
+          structuredContent,
+        };
+      },
+    );
+  }
 
   return server;
 }
