@@ -19,22 +19,9 @@ The tool returns this JSON in `structuredContent`. The holder and bond numbers a
 
 ```json
 {
-  "retrievedAt": "2026-12-06T09:30:00.000Z",
-  "prizes": [
-    {
-      "bondNumber": "EXAMPLE123",
-      "amountPence": 2500,
-      "drawMonth": "2026-12"
-    },
-    {
-      "bondNumber": "EXAMPLE456",
-      "amountPence": 5000,
-      "drawMonth": "2026-11"
-    }
-  ],
-  "totalPence": 7500,
   "lookupStatus": "complete",
   "status": "wins_found",
+  "totalPence": 7500,
   "holders": [
     {
       "status": "WIN",

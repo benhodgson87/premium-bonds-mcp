@@ -88,12 +88,7 @@ export function formatLookupResult(holders: HolderResult[], subject: string) {
   const hasPrizes = holders.some((holder) => "prizes" in holder && holder.prizes.length > 0);
   const status = !hasSuccess ? "unknown" : hasPrizes ? "wins_found" : "no_wins_found";
 
-  // Retain the existing flat prize and check details for a single successful holder.
-  const [singleHolder] = holders.length === 1 ? holders : [];
-  const legacyDetails =
-    singleHolder && singleHolder.lookupStatus !== "failed" ? singleHolderDetails(singleHolder) : {};
   const structuredContent = {
-    ...legacyDetails,
     lookupStatus,
     status,
     totalPence,
@@ -126,14 +121,6 @@ export function formatLookupResult(holders: HolderResult[], subject: string) {
       structuredContent,
     },
   };
-}
-
-function singleHolderDetails(holder: Exclude<HolderResult, { lookupStatus: "failed" }>) {
-  if (holder.lookupStatus === "partial") {
-    return { prizes: holder.prizes, checks: holder.checks };
-  }
-  const { holderNumber: _number, lookupStatus: _status, ...details } = holder;
-  return details;
 }
 
 function describeFailures(holder: HolderResult, subject: string, position?: number) {

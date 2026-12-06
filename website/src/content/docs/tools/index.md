@@ -40,6 +40,6 @@ Prize amounts and totals are in pence. A value of `2500` means £25. Read `looku
 
 The top-level `status` describes the winnings from completed checks. It can be `wins_found`, `no_wins_found` or `unknown`. Report a confirmed no-win result only when `lookupStatus` is `complete`. For example, a zero total with `partial` means there were no wins in the checks that finished and some checks could not be completed.
 
-Each entry in `holders` has its own `lookupStatus` and total. Single-period tools put a failed lookup under `error`. The combined tool identifies failed checks under `errors.thisMonth` and `errors.lastSixMonths`. Holder numbers from the request header appear masked in the response.
+Each entry in `holders` has its own `lookupStatus` and total, with prizes and check details for that holder. This structure also applies to single-holder requests. Single-period tools put a failed lookup under `error`. The combined tool identifies failed checks under `errors.thisMonth` and `errors.lastSixMonths`. Holder numbers from the request header appear masked in the response.
 
 Partial and failed lookups start with a plain-English MCP text block, followed by JSON. The JSON also appears in `structuredContent`. The MCP result marks failed lookups and invalid inputs with `isError: true`. Partial lookups have `isError: false`.

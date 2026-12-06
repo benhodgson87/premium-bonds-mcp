@@ -28,6 +28,12 @@ async function callTool(name: string, args: object = { holderNumber: "00123" }) 
 
 function lookupData(result) {
   assert.deepEqual(JSON.parse(result.content.at(-1).text), result.structuredContent);
+  assert.deepEqual(Object.keys(result.structuredContent).sort(), [
+    "holders",
+    "lookupStatus",
+    "status",
+    "totalPence",
+  ]);
   return result.structuredContent;
 }
 
@@ -52,13 +58,13 @@ test("keeps unclaimed prizes separate from the combined lookup", async (t) => {
 
   const combined = lookupData(await callTool("check_recent_prizes"));
   assert.deepEqual(requestedPeriods, ["this_month", "last_six_month"]);
-  assert.deepEqual(Object.keys(combined.checks).sort(), ["lastSixMonths", "thisMonth"]);
+  assert.deepEqual(Object.keys(combined.holders[0].checks).sort(), ["lastSixMonths", "thisMonth"]);
   assert.equal(combined.totalPence, 2500);
 
   const unclaimed = lookupData(await callTool("check_unclaimed_prizes"));
   assert.equal(requestedPeriods.at(-1), "unclaimed_prize");
   assert.equal(unclaimed.totalPence, 5000);
-  assert.deepEqual(unclaimed.prizes, [
+  assert.deepEqual(unclaimed.holders[0].prizes, [
     { bondNumber: "OLDER-PRIZE", amountPence: 5000, drawMonth: "2024-01" },
   ]);
 });

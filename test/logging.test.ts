@@ -55,7 +55,7 @@ test("logs dedicated tool names and safe metadata for successful and failed look
     lookUp("check_last_six_months", holderFromArgument),
   ]);
   const successResult = (await success.json()).result;
-  assert.equal(successResult.structuredContent.prizes[0].bondNumber, bondNumber);
+  assert.equal(successResult.structuredContent.holders[0].prizes[0].bondNumber, bondNumber);
   assert.equal((await failure.json()).result.isError, true);
 
   const records = lines.map((line) => JSON.parse(line));

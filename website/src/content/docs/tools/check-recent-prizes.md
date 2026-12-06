@@ -21,26 +21,6 @@ The first MCP text block summarises the partial result. The JSON follows in a se
 
 ```json
 {
-  "prizes": [
-    {
-      "bondNumber": "EXAMPLE456",
-      "amountPence": 5000,
-      "drawMonth": "2026-11",
-      "isThisMonthsDraw": null
-    }
-  ],
-  "checks": {
-    "thisMonth": {
-      "status": "ERROR",
-      "error": {
-        "code": "timeout"
-      }
-    },
-    "lastSixMonths": {
-      "status": "OK",
-      "retrievedAt": "2026-12-06T09:30:00.300Z"
-    }
-  },
   "lookupStatus": "partial",
   "status": "wins_found",
   "totalPence": 5000,
