@@ -51,9 +51,14 @@ test("uses the connection default for each request and permits an explicit overr
 
   assert.deepEqual(requestedHolders.sort(), ["00123", "00456", "00789"]);
   for (const result of results) {
-    assert.equal(result.structuredContent.status, "NO_WIN");
-    assert.doesNotMatch(JSON.stringify(result), /00123|00456|00789/);
+    assert.equal(result.structuredContent.status, "no_wins_found");
+    assert.equal(result.structuredContent.holders[0].status, "NO_WIN");
   }
+  assert.deepEqual(
+    results.map((result) => result.structuredContent.holders[0].holderNumber),
+    ["…0123", "…0456", "00789"],
+  );
+  assert.doesNotMatch(JSON.stringify(results.slice(0, 2)), /00123|00456/);
 });
 
 test("reports missing and invalid holder numbers without querying NS&I", async (t) => {

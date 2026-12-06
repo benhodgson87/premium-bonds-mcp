@@ -25,14 +25,19 @@ async function checkThisMonth(holderNumber) {
 export default {
   async test() {
     const normal = await checkThisMonth("synthetic");
-    if (normal.structuredContent?.status !== "NO_WIN") {
+    if (
+      normal.isError ||
+      normal.structuredContent?.lookupStatus !== "complete" ||
+      normal.structuredContent.status !== "no_wins_found"
+    ) {
       throw new Error("The MCP could not complete a normal lookup in Workers");
     }
 
     const redirect = await checkThisMonth("synthetic-redirect");
     if (
       !redirect.isError ||
-      redirect.content?.[0]?.text !== "NS&I prize lookup failed (redirect)."
+      redirect.structuredContent?.lookupStatus !== "failed" ||
+      redirect.structuredContent.holders[0]?.error?.code !== "redirect"
     ) {
       throw new Error("The MCP did not report the upstream redirect");
     }

@@ -1,28 +1,38 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { PremiumBondsClient, PremiumBondsError } from "premium-bonds-client";
+import { PremiumBondsClient } from "premium-bonds-client";
 import { z } from "zod";
 import { logPrizeLookup } from "./logger.js";
+import {
+  checkHolder,
+  formatLookupResult,
+  holderSuffix,
+  type HolderResult,
+} from "./lookup-result.js";
 
 const serverVersion = "0.3.1"; // x-release-please-version
 
 const holderNumberSchema = z.string().trim().min(1).max(64);
+const maxHolders = 10;
 
 const prizeTools = [
   {
     name: "check_this_month",
     title: "This month’s draw",
+    subject: "this month’s draw",
     description: "Get NS&I Premium Bonds prizes for this month’s draw.",
     lookup: (client: PremiumBondsClient) => client.getThisMonthsDraw(),
   },
   {
     name: "check_last_six_months",
     title: "Six-month prize history",
+    subject: "the six-month prize history",
     description: "Get NS&I Premium Bonds prizes from the last six months.",
     lookup: (client: PremiumBondsClient) => client.getLastSixMonths(),
   },
   {
     name: "check_unclaimed_prizes",
     title: "Unclaimed prizes",
+    subject: "unclaimed prizes",
     description: "Check prizes NS&I lists as unclaimed for the holder.",
     lookup: async (client: PremiumBondsClient) => {
       const result = await client.getUnclaimedPrizes();
@@ -39,8 +49,9 @@ const prizeTools = [
   {
     name: "check_recent_prizes",
     title: "Combined recent prizes",
+    subject: "recent prizes",
     description:
-      "Combine this month’s draw and the last six months of prizes, counting each matching prize once. Check for partial failures before using the total.",
+      "Combine this month’s draw and the last six months of prizes, counting each matching prize once. Read lookupStatus before reporting the total.",
     lookup: (client: PremiumBondsClient) => client.getPrizes(),
   },
 ] as const;
@@ -79,6 +90,12 @@ function registerPrizeTool(
           .describe(
             "Your NS&I holder’s number as text. If omitted, the server uses the `Premium-Bonds-Holder-Number` request header.",
           ),
+        holderNumbers: z
+          .array(holderNumberSchema)
+          .min(1)
+          .max(maxHolders)
+          .optional()
+          .describe("NS&I holder numbers as text. Supply either holderNumbers or holderNumber."),
       },
       annotations: {
         readOnlyHint: true,
@@ -87,47 +104,58 @@ function registerPrizeTool(
         openWorldHint: true,
       },
     },
-    async ({ holderNumber }) => {
+    async ({ holderNumber, holderNumbers }) => {
+      if (holderNumber !== undefined && holderNumbers !== undefined) {
+        logPrizeLookup(tool.name, "invalid_input");
+        return invalidInput("Supply either holderNumber or holderNumbers.");
+      }
+
       const selectedHolderNumber = holderNumber ?? defaultHolderNumber;
       const parsedHolderNumber = holderNumberSchema.safeParse(selectedHolderNumber);
-      if (!parsedHolderNumber.success) {
+      const selectedHolders =
+        holderNumbers ?? (parsedHolderNumber.success ? [parsedHolderNumber.data] : null);
+      if (selectedHolders === null) {
         logPrizeLookup(tool.name, "invalid_input");
         const message =
           selectedHolderNumber === null
             ? "Supply your NS&I holder’s number as holderNumber or configure the Premium-Bonds-Holder-Number header."
             : "The configured NS&I holder’s number must be non-empty text of at most 64 characters.";
-        return { isError: true, content: [{ type: "text", text: message }] };
+        return invalidInput(message);
       }
 
-      const client = new PremiumBondsClient({
-        holderNumber: parsedHolderNumber.data,
-        fetch: (url, options) => {
-          const headers = new Headers(options?.headers);
-          headers.set(
-            "User-Agent",
-            `premium-bonds-mcp/${serverVersion} (+https://premium-bonds-mcp.hdgsn.dev/)`,
-          );
-          return fetch(url, { ...options, headers });
-        },
-      });
-      try {
-        const result = await tool.lookup(client);
-        const partial =
-          "checks" in result &&
-          Object.values(result.checks).some((check) => check.status === "ERROR");
-        logPrizeLookup(tool.name, partial ? "partial" : "ok");
-        return {
-          structuredContent: { ...result },
-          content: [{ type: "text", text: JSON.stringify(result) }],
-        };
-      } catch (error) {
-        const reason = error instanceof PremiumBondsError ? error.code : "lookup_failed";
-        logPrizeLookup(tool.name, "error", reason);
-        return {
-          isError: true,
-          content: [{ type: "text", text: `NS&I prize lookup failed (${reason}).` }],
-        };
+      const fromHeader = holderNumber === undefined && holderNumbers === undefined;
+      const holders: HolderResult[] = [];
+      for (const number of new Set(selectedHolders)) {
+        const holder = fromHeader ? `…${holderSuffix(number)}` : number;
+        const client = new PremiumBondsClient({
+          holderNumber: number,
+          fetch: (url, options) => {
+            const headers = new Headers(options?.headers);
+            headers.set(
+              "User-Agent",
+              `premium-bonds-mcp/${serverVersion} (+https://premium-bonds-mcp.hdgsn.dev/)`,
+            );
+            return fetch(url, { ...options, headers });
+          },
+        });
+        holders.push(
+          await checkHolder(holder, () => tool.lookup(client), tool.name === "check_recent_prizes"),
+        );
       }
+
+      const { response, reason } = formatLookupResult(holders, tool.subject);
+      const { lookupStatus } = response.structuredContent;
+      const outcomes = {
+        complete: "ok",
+        partial: "partial",
+        failed: "error",
+      } as const;
+      logPrizeLookup(tool.name, outcomes[lookupStatus], reason);
+      return response;
     },
   );
+}
+
+function invalidInput(message: string) {
+  return { isError: true, content: [{ type: "text" as const, text: message }] };
 }
