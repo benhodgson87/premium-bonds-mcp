@@ -94,11 +94,7 @@ test("finds the next and most recent draw using the London date", async (t) => {
       const response = await sendRpcRequest("tools/call", { name });
       const { result } = await response.json();
       assert.equal(response.status, 200);
-      assert.deepEqual(
-        result.structuredContent,
-        draw ?? { drawMonth: null, drawDate: null },
-        `${name} at ${now}`,
-      );
+      assert.deepEqual(result.structuredContent, { draw }, `${name} at ${now}`);
       assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent);
     }
   }

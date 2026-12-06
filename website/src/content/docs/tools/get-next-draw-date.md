@@ -11,13 +11,15 @@ No arguments are required.
 
 ## Reading the result
 
-The response contains a `drawMonth` in `YYYY-MM` format and a `drawDate` in `YYYY-MM-DD` format. Both fields are `null` if there is no later draw in the published calendar.
+The response contains a `draw` with a `drawMonth` in `YYYY-MM` format and a `drawDate` in `YYYY-MM-DD` format. It returns `{"draw": null}` if there is no later draw in the published calendar.
 
 ## Example response
 
 ```json
 {
-  "drawMonth": "2027-08",
-  "drawDate": "2027-08-02"
+  "draw": {
+    "drawMonth": "2027-08",
+    "drawDate": "2027-08-02"
+  }
 }
 ```

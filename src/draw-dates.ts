@@ -26,14 +26,12 @@ const londonDateFormat = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 
-const noScheduledDraw = { drawMonth: null, drawDate: null };
-
 export function getNextDraw() {
   const today = londonDateFormat.format(new Date());
-  return draws.find(({ drawDate }) => drawDate > today) ?? noScheduledDraw;
+  return draws.find(({ drawDate }) => drawDate > today) ?? null;
 }
 
 export function getMostRecentDraw() {
   const today = londonDateFormat.format(new Date());
-  return draws.filter(({ drawDate }) => drawDate <= today).at(-1) ?? noScheduledDraw;
+  return draws.filter(({ drawDate }) => drawDate <= today).at(-1) ?? null;
 }
