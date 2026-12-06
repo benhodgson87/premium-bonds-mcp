@@ -17,6 +17,8 @@ Premium Bonds MCP is an unofficial, read-only service that lets an assistant che
 - [“Did I win anything in this month’s draw?”](/tools/check-this-month/)
 - [“How much did I win over the last six months?”](/tools/check-last-six-months/)
 - [“Does NS&I list any unclaimed prizes for me?”](/tools/check-unclaimed-prizes/)
+- [“When is the next Premium Bonds draw?”](/tools/get-next-draw-date/)
+- [“When was the most recent draw?”](/tools/get-most-recent-draw-date/)
 
 ## Service endpoint
 

@@ -20,16 +20,21 @@ The server sends your holder’s number to NS&I for each check and does not stor
 
 ## Tool reference
 
-Each tool requires a `holderNumbers` array with one to five distinct holder numbers. Use a one-item array for a single holder. Pass numbers as text to preserve leading zeroes. Duplicate entries are checked once, and results follow the order of first appearance.
+Each prize lookup tool requires a `holderNumbers` array with one to five distinct holder numbers. Use a one-item array for a single holder. Pass numbers as text to preserve leading zeroes. Duplicate entries are checked once, and results follow the order of first appearance.
 
-| Tool                                                                                          | What it checks          |
-| --------------------------------------------------------------------------------------------- | ----------------------- |
-| [`check_this_month`](https://premium-bonds-mcp.hdgsn.dev/tools/check-this-month/)             | This month’s draw       |
-| [`check_last_six_months`](https://premium-bonds-mcp.hdgsn.dev/tools/check-last-six-months/)   | Six-month prize history |
-| [`check_unclaimed_prizes`](https://premium-bonds-mcp.hdgsn.dev/tools/check-unclaimed-prizes/) | Unclaimed prizes        |
-| [`check_recent_prizes`](https://premium-bonds-mcp.hdgsn.dev/tools/check-recent-prizes/)       | Combined recent prizes  |
+| Tool                                                                                                | What it checks             |
+| --------------------------------------------------------------------------------------------------- | -------------------------- |
+| [`check_this_month`](https://premium-bonds-mcp.hdgsn.dev/tools/check-this-month/)                   | This month’s draw          |
+| [`check_last_six_months`](https://premium-bonds-mcp.hdgsn.dev/tools/check-last-six-months/)         | Six-month prize history    |
+| [`check_unclaimed_prizes`](https://premium-bonds-mcp.hdgsn.dev/tools/check-unclaimed-prizes/)       | Unclaimed prizes           |
+| [`check_recent_prizes`](https://premium-bonds-mcp.hdgsn.dev/tools/check-recent-prizes/)             | Combined recent prizes     |
+| [`get_draw_dates`](https://premium-bonds-mcp.hdgsn.dev/tools/get-draw-dates/)                       | Published draw dates       |
+| [`get_next_draw_date`](https://premium-bonds-mcp.hdgsn.dev/tools/get-next-draw-date/)               | Next scheduled draw        |
+| [`get_most_recent_draw_date`](https://premium-bonds-mcp.hdgsn.dev/tools/get-most-recent-draw-date/) | Most recent scheduled draw |
 
 Amounts are returned in pence, so `2500` means £25. Read `lookupStatus` before reporting the total. A total from a `partial` result may be incomplete, even if it is zero. A `failed` result has a null total. See the [lookup result reference](https://premium-bonds-mcp.hdgsn.dev/tools/#lookup-results).
+
+The three draw calendar tools require no input. The calendar currently covers 2027. Add future years in `src/draw-schedule.ts` as NS&I publishes them.
 
 ## Development
 

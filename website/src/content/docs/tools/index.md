@@ -3,16 +3,19 @@ title: Tools
 description: Browse the available Premium Bonds MCP tools.
 ---
 
-| Tool                                                       | What it checks          |
-| ---------------------------------------------------------- | ----------------------- |
-| [`check_this_month`](/tools/check-this-month/)             | This month’s draw       |
-| [`check_last_six_months`](/tools/check-last-six-months/)   | Six-month prize history |
-| [`check_unclaimed_prizes`](/tools/check-unclaimed-prizes/) | Unclaimed prizes        |
-| [`check_recent_prizes`](/tools/check-recent-prizes/)       | Combined recent prizes  |
+| Tool                                                             | What it checks             |
+| ---------------------------------------------------------------- | -------------------------- |
+| [`check_this_month`](/tools/check-this-month/)                   | This month’s draw          |
+| [`check_last_six_months`](/tools/check-last-six-months/)         | Six-month prize history    |
+| [`check_unclaimed_prizes`](/tools/check-unclaimed-prizes/)       | Unclaimed prizes           |
+| [`check_recent_prizes`](/tools/check-recent-prizes/)             | Combined recent prizes     |
+| [`get_draw_dates`](/tools/get-draw-dates/)                       | Published draw dates       |
+| [`get_next_draw_date`](/tools/get-next-draw-date/)               | Next scheduled draw        |
+| [`get_most_recent_draw_date`](/tools/get-most-recent-draw-date/) | Most recent scheduled draw |
 
 ## Tool input
 
-Every tool requires a `holderNumbers` array with one to five distinct holder numbers. Use strings to preserve leading zeroes. The server trims surrounding whitespace and checks duplicate entries once. Holder results follow the order of first appearance.
+Each prize lookup tool requires a `holderNumbers` array with one to five distinct holder numbers. Use strings to preserve leading zeroes. The server trims surrounding whitespace and checks duplicate entries once. Holder results follow the order of first appearance.
 
 ```json
 {
@@ -27,6 +30,8 @@ Include additional numbers in the same array to check multiple holders.
   "holderNumbers": ["002345678", "003456789"]
 }
 ```
+
+The [draw calendar](/tools/get-draw-dates/) and the next and most recent draw tools require no input.
 
 ## Lookup results
 
