@@ -3,7 +3,6 @@ import { defineConfig } from "astro/config";
 
 export default defineConfig({
   site: "https://premium-bonds-mcp.hdgsn.dev",
-  redirects: { "/tools/check-prizes": "/tools/" },
   integrations: [
     starlight({
       title: "Premium Bonds MCP",

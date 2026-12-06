@@ -7,27 +7,36 @@ Get NS&I Premium Bonds prizes for this month’s draw.
 
 ## Tool input
 
-Supply your [holder’s number](/tools/#tool-input).
+Supply one or more [holder numbers](/tools/#tool-input).
 
 ## Reading the result
 
-The result includes the draw month, prizes and total in pence. `NO_WIN` means NS&I listed no wins for this draw.
+`drawMonth` is shared across the batch and appears at the top level. It is `null` when NS&I supplies no month or reports conflicting months. Each holder result contains that holder’s prizes. Use [`lookupStatus`](/tools/#lookup-results) before reporting the total.
 
 ## Example response
 
-The tool returns this JSON in `structuredContent`. The bond numbers are fictional.
+The tool returns this JSON in `structuredContent`. The holder and bond numbers are fictional.
 
 ```json
 {
-  "status": "WIN",
-  "retrievedAt": "2026-12-06T09:30:00.000Z",
+  "lookupStatus": "complete",
+  "status": "wins_found",
+  "totalPence": 2500,
   "drawMonth": "2026-12",
-  "prizes": [
+  "holders": [
     {
-      "bondNumber": "EXAMPLE123",
-      "amountPence": 2500
+      "status": "win",
+      "retrievedAt": "2026-12-06T09:30:00.000Z",
+      "prizes": [
+        {
+          "bondNumber": "EXAMPLE123",
+          "amountPence": 2500
+        }
+      ],
+      "totalPence": 2500,
+      "holderNumber": "002345678",
+      "lookupStatus": "complete"
     }
-  ],
-  "totalPence": 2500
+  ]
 }
 ```
