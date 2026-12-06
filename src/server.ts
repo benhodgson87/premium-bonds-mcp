@@ -76,7 +76,9 @@ function registerPrizeTool(
       inputSchema: {
         holderNumber: holderNumberSchema
           .optional()
-          .describe("Your NS&I holder’s number as text. Omit it to use the connection default."),
+          .describe(
+            "Your NS&I holder’s number as text. If omitted, the server uses the `Premium-Bonds-Holder-Number` request header.",
+          ),
       },
       annotations: {
         readOnlyHint: true,
