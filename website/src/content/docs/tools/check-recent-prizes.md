@@ -11,7 +11,7 @@ Supply one or more [holder numbers](/tools/#tool-input).
 
 ## Reading the result
 
-The tool checks this month’s draw and the six-month history for each holder. If one check fails, that holder’s `errors.thisMonth` or `errors.lastSixMonths` records the error and `prizes` contains any confirmed winnings. Use [`check_unclaimed_prizes`](/tools/check-unclaimed-prizes/) to check the separate unclaimed list.
+The tool checks this month’s draw and the six-month history for each holder. If one check fails, that holder’s `errors.thisMonth` or `errors.lastSixMonths` records the error and `prizes` contains any confirmed winnings. Each prize includes its [draw date](/tools/#lookup-results). Use [`check_unclaimed_prizes`](/tools/check-unclaimed-prizes/) to check the separate unclaimed list.
 
 ## Example response
 
@@ -30,8 +30,9 @@ The first MCP text block summarises the partial result. The JSON follows in a se
         {
           "bondNumber": "EXAMPLE456",
           "amountPence": 5000,
-          "drawMonth": "2026-11",
-          "isThisMonthsDraw": null
+          "drawMonth": "2027-01",
+          "isThisMonthsDraw": null,
+          "drawDate": "2027-01-04"
         }
       ],
       "checks": {
@@ -43,7 +44,7 @@ The first MCP text block summarises the partial result. The JSON follows in a se
         },
         "lastSixMonths": {
           "status": "OK",
-          "retrievedAt": "2026-12-06T09:30:00.300Z"
+          "retrievedAt": "2027-02-01T09:30:00.300Z"
         }
       },
       "totalPence": 5000,

@@ -40,6 +40,8 @@ Prize amounts and totals are in pence. A value of `2500` means £25. Read `looku
 
 The top-level `status` describes the winnings from completed checks. It can be `wins_found`, `no_wins_found` or `unknown`. Report a confirmed no-win result only when `lookupStatus` is `complete`. For example, a zero total with `partial` means there were no wins in the checks that finished and some checks could not be completed.
 
+Draw dates are calendar dates in `YYYY-MM-DD` format. The manually maintained schedule currently covers 2027. A `drawDate` of `null` means the draw month is unknown or the schedule has no date for it.
+
 Each entry in `holders` includes the holder number, its own `lookupStatus` and total, and any prizes and check details. Single-period tools put a failed lookup under `error`. The combined tool identifies failed checks under `errors.thisMonth` and `errors.lastSixMonths`.
 
 Each holder has a `status` of `win` when a prize is confirmed, `no_win` when every check completed without a prize, or `unknown` when checks are incomplete and no prize was confirmed.

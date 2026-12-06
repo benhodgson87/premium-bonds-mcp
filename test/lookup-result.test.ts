@@ -5,7 +5,7 @@ import { checkHolder, formatLookupResult } from "../src/lookup-result.ts";
 
 const retrievedAt = "2026-12-06T12:00:00.000Z";
 
-test("reports the available draw month once for the monthly lookup", () => {
+test("reports the draw month and date once for a monthly lookup", () => {
   const noWin = {
     holderNumber: "00123",
     lookupStatus: "complete" as const,
@@ -24,7 +24,7 @@ test("reports the available draw month once for the monthly lookup", () => {
   const result = formatLookupResult(
     [
       { ...noWin, drawMonth: null },
-      { ...win, drawMonth: "2026-12" },
+      { ...win, drawMonth: "2027-01" },
     ],
     "check_this_month",
     "this month’s draw",
@@ -36,11 +36,22 @@ test("reports the available draw month once for the monthly lookup", () => {
     lookupStatus: "complete",
     status: "wins_found",
     totalPence: 2500,
-    drawMonth: "2026-12",
+    drawMonth: "2027-01",
+    drawDate: "2027-01-04",
     holders: [noWin, win],
   });
   assert.equal(result.successfulCheckCount, 2);
   assert.equal(result.failedCheckCount, 0);
+
+  for (const drawMonth of ["2026-12", null]) {
+    const result = formatLookupResult(
+      [{ ...noWin, drawMonth }],
+      "check_this_month",
+      "this month’s draw",
+    );
+    assert.equal(result.response.structuredContent.drawMonth, drawMonth);
+    assert.equal(result.response.structuredContent.drawDate, null);
+  }
 });
 
 test("aggregates complete, partial and failed recent lookups and counts each check", async () => {
@@ -51,7 +62,7 @@ test("aggregates complete, partial and failed recent lookups and counts each che
       {
         bondNumber: "EXAMPLE",
         amountPence: 7550,
-        drawMonth: "2026-11",
+        drawMonth: "2027-05",
         isThisMonthsDraw: false,
       },
     ],
@@ -107,7 +118,14 @@ test("aggregates complete, partial and failed recent lookups and counts each che
     lookupStatus: "partial",
     status: "wins_found",
     totalPence: 7550,
-    holders,
+    holders: [
+      {
+        ...holders[0],
+        prizes: [{ ...winningLookup.prizes[0], drawDate: "2027-05-04" }],
+      },
+      holders[1],
+      holders[2],
+    ],
   });
   const [summary, json] = result.response.content;
   assert.match(summary.text, /£75\.50 confirmed so far/);
@@ -141,4 +159,32 @@ test("unexpected single-check errors expose a safe code and no confirmed total",
   assert.equal(result.failedCheckCount, 1);
   assert.match(result.response.content[0].text, /No winnings total could be confirmed/);
   assert.doesNotMatch(JSON.stringify(result), /Private unexpected error/);
+});
+
+test("adds dates to historical and unclaimed prizes when the draw month is covered", () => {
+  const prizes = [
+    { bondNumber: "EXAMPLE123", amountPence: 2500, drawMonth: "2027-01" },
+    { bondNumber: "EXAMPLE456", amountPence: 5000, drawMonth: "2026-12" },
+  ];
+  const holder = {
+    holderNumber: "00123",
+    lookupStatus: "complete" as const,
+    status: "win" as const,
+    totalPence: 7500,
+    retrievedAt,
+    prizes,
+  };
+
+  for (const tool of ["check_last_six_months", "check_unclaimed_prizes"] as const) {
+    const { response } = formatLookupResult([holder], tool, "prizes");
+    assert.deepEqual(response.structuredContent.holders, [
+      {
+        ...holder,
+        prizes: [
+          { ...prizes[0], drawDate: "2027-01-04" },
+          { ...prizes[1], drawDate: null },
+        ],
+      },
+    ]);
+  }
 });

@@ -29,7 +29,7 @@ async function callTool(name: string, args: object = { holderNumbers: ["00123"] 
 function lookupData(result, currentDraw = false) {
   assert.deepEqual(JSON.parse(result.content.at(-1).text), result.structuredContent);
   assert.deepEqual(Object.keys(result.structuredContent).sort(), [
-    ...(currentDraw ? ["drawMonth"] : []),
+    ...(currentDraw ? ["drawDate", "drawMonth"] : []),
     "holders",
     "lookupStatus",
     "status",
@@ -47,7 +47,7 @@ test("keeps unclaimed prizes separate from the combined lookup", async (t) => {
     const prize =
       period === "unclaimed_prize"
         ? { bond_number: "OLDER-PRIZE", prize: "£50", date: "2024-01-01" }
-        : { bond_number: "RECENT-PRIZE", prize: "£25", date: "2026-11-01" };
+        : { bond_number: "RECENT-PRIZE", prize: "£25", date: "2027-01-04" };
     return Response.json({
       status: "win",
       holder_number: body.get("field_premium_bond_number"),
@@ -62,13 +62,14 @@ test("keeps unclaimed prizes separate from the combined lookup", async (t) => {
   assert.deepEqual(Object.keys(combined.holders[0].checks).sort(), ["lastSixMonths", "thisMonth"]);
   assert.equal(combined.totalPence, 2500);
   assert.equal(combined.holders[0].status, "win");
+  assert.equal(combined.holders[0].prizes[0].drawDate, "2027-01-04");
 
   const unclaimed = lookupData(await callTool("check_unclaimed_prizes"));
   assert.equal(requestedPeriods.at(-1), "unclaimed_prize");
   assert.equal(unclaimed.totalPence, 5000);
   assert.equal(unclaimed.holders[0].status, "win");
   assert.deepEqual(unclaimed.holders[0].prizes, [
-    { bondNumber: "OLDER-PRIZE", amountPence: 5000, drawMonth: "2024-01" },
+    { bondNumber: "OLDER-PRIZE", amountPence: 5000, drawMonth: "2024-01", drawDate: null },
   ]);
 });
 
@@ -77,7 +78,7 @@ test("totals prizes for distinct holders and preserves leading zeroes", async (t
   t.mock.method(globalThis, "fetch", async (_url, init) => {
     const holderNumber = new URLSearchParams(init.body).get("field_premium_bond_number");
     requestedHolders.push(holderNumber);
-    return prizeResponse(holderNumber, holderNumber === "00123" ? "£100" : "£25");
+    return prizeResponse(holderNumber, holderNumber === "00123" ? "£100" : "£25", "2027-01-04");
   });
 
   const result = await callTool("check_this_month", {
@@ -89,7 +90,8 @@ test("totals prizes for distinct holders and preserves leading zeroes", async (t
   assert.equal(data.lookupStatus, "complete");
   assert.equal(data.status, "wins_found");
   assert.equal(data.totalPence, 12500);
-  assert.equal(data.drawMonth, "2026-11");
+  assert.equal(data.drawMonth, "2027-01");
+  assert.equal(data.drawDate, "2027-01-04");
   assert.ok(data.holders.every((holder) => !("drawMonth" in holder)));
   assert.deepEqual(requestedHolders, ["00123", "00456"]);
   assert.deepEqual(
@@ -224,6 +226,7 @@ test("current draw month is null when the months reported by NS&I disagree", asy
     true,
   );
   assert.equal(data.drawMonth, null);
+  assert.equal(data.drawDate, null);
   assert.ok(data.holders.every((holder) => !("drawMonth" in holder)));
 });
 
@@ -258,6 +261,7 @@ test("paces starts across holders while keeping results in input order", async (
   const data = lookupData(await lookup, true);
   assert.equal(startsWhileBothSlotsOccupied, 2);
   assert.equal(data.drawMonth, null);
+  assert.equal(data.drawDate, null);
   assert.equal(data.status, "no_wins_found");
   assert.equal(data.totalPence, 0);
   assert.ok(data.holders.every((holder) => holder.status === "no_win"));

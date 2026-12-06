@@ -31,6 +31,8 @@ Each tool requires a `holderNumbers` array with one to five distinct holder numb
 
 Amounts are returned in pence, so `2500` means £25. Read `lookupStatus` before reporting the total. A total from a `partial` result may be incomplete, even if it is zero. A `failed` result has a null total. See the [lookup result reference](https://premium-bonds-mcp.hdgsn.dev/tools/#lookup-results).
 
+Draw dates use `YYYY-MM-DD`. The monthly tool returns a shared `drawDate` alongside `drawMonth`. The other tools include a date on each prize. The schedule in `src/draw-dates.ts` covers 2027. Add future years there as NS&I publishes them. A date is `null` if the draw month is unknown or outside the schedule.
+
 ## Development
 
 Use Node.js 22.12 or later.

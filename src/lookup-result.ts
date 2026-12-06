@@ -5,6 +5,7 @@ import {
   type PrizesResult,
   type ThisMonthsDrawResult,
 } from "premium-bonds-client";
+import { getDrawDate } from "./draw-dates.js";
 import type { PrizeToolName } from "./server.js";
 
 type PrizeDetails =
@@ -116,15 +117,26 @@ export function formatLookupResult(holders: HolderResult[], tool: PrizeToolName,
     successfulCheckCount: holders.length * checksPerHolder - failedCheckCount,
   };
 
+  const isMonthly = tool === "check_this_month";
+  const drawMonth = isMonthly ? agreedDrawMonth(holders) : null;
   const structuredContent = {
     lookupStatus,
     status,
     totalPence,
-    ...(tool === "check_this_month" && { drawMonth: agreedDrawMonth(holders) }),
+    ...(isMonthly && { drawMonth, drawDate: getDrawDate(drawMonth) }),
     holders: holders.map((holder) => {
       if ("drawMonth" in holder) {
         const { drawMonth: _drawMonth, ...details } = holder;
         return details;
+      }
+      if (!isMonthly && "prizes" in holder) {
+        return {
+          ...holder,
+          prizes: holder.prizes.map((prize) => ({
+            ...prize,
+            drawDate: getDrawDate("drawMonth" in prize ? prize.drawMonth : null),
+          })),
+        };
       }
       return holder;
     }),
