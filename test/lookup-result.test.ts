@@ -1,22 +1,34 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { PremiumBondsError, type Check, type PrizesResult } from "premium-bonds-client";
-import { checkHolder, formatLookupResult, type HolderResult } from "../src/lookup-result.ts";
+import { checkHolder, formatLookupResult } from "../src/lookup-result.ts";
 
 const retrievedAt = "2026-12-06T12:00:00.000Z";
 
-test("uses the available monthly draw date when other holders have no date", () => {
-  const monthlyHolder = (holderNumber: string, drawMonth: string | null): HolderResult => ({
-    holderNumber,
-    lookupStatus: "complete",
-    status: drawMonth ? "win" : "no_win",
-    totalPence: drawMonth ? 2500 : 0,
-    prizes: drawMonth ? [{ bondNumber: "EXAMPLE", amountPence: 2500 }] : [],
-    drawMonth,
+test("reports the available draw month once for the monthly lookup", () => {
+  const noWin = {
+    holderNumber: "00123",
+    lookupStatus: "complete" as const,
+    status: "no_win" as const,
+    totalPence: 0,
+    prizes: [],
     retrievedAt,
-  });
-  const holders = [monthlyHolder("00123", null), monthlyHolder("00456", "2026-12")];
-  const result = formatLookupResult(holders, "check_this_month", "this month’s draw");
+  };
+  const win = {
+    ...noWin,
+    holderNumber: "00456",
+    status: "win" as const,
+    totalPence: 2500,
+    prizes: [{ bondNumber: "EXAMPLE", amountPence: 2500 }],
+  };
+  const result = formatLookupResult(
+    [
+      { ...noWin, drawMonth: null },
+      { ...win, drawMonth: "2026-12" },
+    ],
+    "check_this_month",
+    "this month’s draw",
+  );
 
   assert.equal(result.response.isError, false);
   assert.equal(result.response.content.length, 1);
@@ -25,7 +37,7 @@ test("uses the available monthly draw date when other holders have no date", () 
     status: "wins_found",
     totalPence: 2500,
     drawMonth: "2026-12",
-    holders,
+    holders: [noWin, win],
   });
   assert.equal(result.successfulCheckCount, 2);
   assert.equal(result.failedCheckCount, 0);

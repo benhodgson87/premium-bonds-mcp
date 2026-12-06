@@ -90,6 +90,7 @@ test("totals prizes for distinct holders and preserves leading zeroes", async (t
   assert.equal(data.status, "wins_found");
   assert.equal(data.totalPence, 12500);
   assert.equal(data.drawMonth, "2026-11");
+  assert.ok(data.holders.every((holder) => !("drawMonth" in holder)));
   assert.deepEqual(requestedHolders, ["00123", "00456"]);
   assert.deepEqual(
     data.holders.map(({ holderNumber, lookupStatus, totalPence }) => [
@@ -225,10 +226,7 @@ test("current draw month is null when the months reported by NS&I disagree", asy
     true,
   );
   assert.equal(data.drawMonth, null);
-  assert.deepEqual(
-    data.holders.map((holder) => holder.drawMonth),
-    ["2026-11", "2026-12"],
-  );
+  assert.ok(data.holders.every((holder) => !("drawMonth" in holder)));
 });
 
 test("paces starts across holders while keeping results in input order", async (t) => {

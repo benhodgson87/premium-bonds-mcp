@@ -121,7 +121,13 @@ export function formatLookupResult(holders: HolderResult[], tool: PrizeToolName,
     status,
     totalPence,
     ...(tool === "check_this_month" && { drawMonth: agreedDrawMonth(holders) }),
-    holders,
+    holders: holders.map((holder) => {
+      if ("drawMonth" in holder) {
+        const { drawMonth: _drawMonth, ...details } = holder;
+        return details;
+      }
+      return holder;
+    }),
   } as const;
   const json = { type: "text", text: JSON.stringify(structuredContent) } as const;
   if (lookupStatus === "complete") {

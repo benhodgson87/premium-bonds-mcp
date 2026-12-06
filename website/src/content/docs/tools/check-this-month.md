@@ -11,7 +11,7 @@ Supply one or more [holder numbers](/tools/#tool-input).
 
 ## Reading the result
 
-Each holder result includes its reported draw month and any prizes. The top-level `drawMonth` is set when the months supplied by NS&I agree. It is `null` when none are supplied or the reported months differ. Use [`lookupStatus`](/tools/#lookup-results) before reporting the total.
+`drawMonth` is shared across the batch and appears at the top level. It is `null` when NS&I supplies no month or reports conflicting months. Each holder result contains that holder’s prizes. Use [`lookupStatus`](/tools/#lookup-results) before reporting the total.
 
 ## Example response
 
@@ -27,7 +27,6 @@ The tool returns this JSON in `structuredContent`. The holder and bond numbers a
     {
       "status": "win",
       "retrievedAt": "2026-12-06T09:30:00.000Z",
-      "drawMonth": "2026-12",
       "prizes": [
         {
           "bondNumber": "EXAMPLE123",
