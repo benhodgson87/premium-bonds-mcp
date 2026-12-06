@@ -9,7 +9,7 @@ description: Browse the available Premium Bonds MCP tools.
 | [`check_last_six_months`](/tools/check-last-six-months/)   | Six-month prize history |
 | [`check_unclaimed_prizes`](/tools/check-unclaimed-prizes/) | Unclaimed prizes        |
 | [`check_recent_prizes`](/tools/check-recent-prizes/)       | Combined recent prizes  |
-| [`get_draw_dates`](/tools/get-draw-dates/) | Published draw dates |
+| [`get_draw_dates`](/tools/get-draw-dates/)                 | Published draw dates    |
 
 ## Tool input
 
