@@ -73,8 +73,12 @@ test("logs dedicated tool names and safe metadata for successful and failed look
     ];
     assert.ok(Object.keys(record).every((field) => allowedFields.includes(field)));
   }
-  const lookupLogs = records.filter((record) => record.message === "Prize lookup completed");
-  const requestLogs = records.filter((record) => record.message === "MCP request completed");
+  const lookupLogs = records.filter(
+    (record) => record.message === "premium_bonds.prize_lookup.completed",
+  );
+  const requestLogs = records.filter(
+    (record) => record.message === "premium_bonds.mcp.request.completed",
+  );
   assert.equal(lookupLogs.length, 2);
   assert.equal(requestLogs.length, 2);
   assert.deepEqual(lookupLogs.map(({ tool, outcome }) => [tool, outcome]).sort(), [

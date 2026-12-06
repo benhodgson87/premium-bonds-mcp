@@ -55,7 +55,7 @@ Run `npm run format` to apply formatting.
 
 ## Logging
 
-The Worker emits structured Winston logs for MCP request timing, tool names and lookup outcomes. Each request gets a generated correlation ID. Logs omit request headers and bodies, holder and bond numbers, prize results and raw upstream errors. Cloudflare invocation logs are disabled.
+The Worker emits structured JSON events. `premium_bonds.mcp.request.completed` records request timing and HTTP status. `premium_bonds.prize_lookup.completed` records the tool name and outcome. Each request gets a generated correlation ID. Logs omit request headers and bodies, holder and bond numbers, prize results and raw upstream errors. Cloudflare invocation logs are disabled.
 
 ## Deployment
 
