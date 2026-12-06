@@ -3,7 +3,7 @@ import { PremiumBondsClient, PremiumBondsError } from "premium-bonds-client";
 import { z } from "zod";
 import { logPrizeLookup } from "./logger.js";
 
-const serverVersion = "0.3.0"; // x-release-please-version
+const serverVersion = "0.3.1"; // x-release-please-version
 
 const holderNumberSchema = z.string().trim().min(1).max(64);
 
