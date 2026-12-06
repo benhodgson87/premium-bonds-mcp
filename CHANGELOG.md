@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/benhodgson87/premium-bonds-mcp/compare/v0.4.0...v0.5.0) (2026-12-06)
+
+
+### Features
+
+* add Premium Bonds draw calendar tools ([#20](https://github.com/benhodgson87/premium-bonds-mcp/issues/20)) ([cbe9675](https://github.com/benhodgson87/premium-bonds-mcp/commit/cbe9675ee18c1bad33a4595ffa6f1fe5aa485e3a))
+
+
+### Bug Fixes
+
+* include the December 2026 Premium Bonds draw ([#22](https://github.com/benhodgson87/premium-bonds-mcp/issues/22)) ([4930b87](https://github.com/benhodgson87/premium-bonds-mcp/commit/4930b87020a2dcf9c7e10ba0d9811de0173b7ec7))
+
 ## [0.4.0](https://github.com/benhodgson87/premium-bonds-mcp/compare/v0.3.1...v0.4.0) (2026-12-06)
 
 
