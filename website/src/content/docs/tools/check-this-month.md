@@ -11,7 +11,7 @@ Supply one or more [holder numbers](/tools/#tool-input).
 
 ## Reading the result
 
-`drawMonth` is shared across the batch and appears at the top level. It is `null` when NS&I supplies no month or reports conflicting months. The shared [`drawDate`](/tools/#lookup-results) also appears at the top level. Each holder result contains that holder’s prizes. Use [`lookupStatus`](/tools/#lookup-results) before reporting the total.
+`drawMonth` is shared across the batch and appears at the top level. It is `null` when NS&I supplies no month or reports conflicting months. Each holder result contains that holder’s prizes. Use [`lookupStatus`](/tools/#lookup-results) before reporting the total.
 
 ## Example response
 
@@ -22,12 +22,11 @@ The tool returns this JSON in `structuredContent`. The holder and bond numbers a
   "lookupStatus": "complete",
   "status": "wins_found",
   "totalPence": 2500,
-  "drawMonth": "2027-01",
-  "drawDate": "2027-01-04",
+  "drawMonth": "2026-12",
   "holders": [
     {
       "status": "win",
-      "retrievedAt": "2027-01-04T09:30:00.000Z",
+      "retrievedAt": "2026-12-06T09:30:00.000Z",
       "prizes": [
         {
           "bondNumber": "EXAMPLE123",

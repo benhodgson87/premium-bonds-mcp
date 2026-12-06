@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { PremiumBondsClient } from "premium-bonds-client";
 import { z } from "zod";
+import { draws } from "./draw-dates.js";
 import { logPrizeLookup } from "./logger.js";
 import { checkHolder, formatLookupResult, type HolderResult } from "./lookup-result.js";
 
@@ -64,8 +65,12 @@ const prizeTools = [
 
 export type PrizeToolName = (typeof prizeTools)[number]["name"];
 
-export function isPrizeToolName(name: unknown): name is PrizeToolName {
-  return prizeTools.some((tool) => tool.name === name);
+const drawDatesToolName = "get_draw_dates";
+
+export type ToolName = PrizeToolName | typeof drawDatesToolName;
+
+export function isToolName(name: unknown): name is ToolName {
+  return name === drawDatesToolName || prizeTools.some((tool) => tool.name === name);
 }
 
 export function createServer(): McpServer {
@@ -76,6 +81,28 @@ export function createServer(): McpServer {
   for (const tool of prizeTools) {
     registerPrizeTool(server, tool);
   }
+
+  server.registerTool(
+    drawDatesToolName,
+    {
+      title: "Premium Bonds draw dates",
+      description:
+        "Get all published Premium Bonds draw dates held in the calendar. No holder number is needed.",
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    () => {
+      const structuredContent = { draws };
+      return {
+        content: [{ type: "text", text: JSON.stringify(structuredContent) }],
+        structuredContent,
+      };
+    },
+  );
 
   return server;
 }

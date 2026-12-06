@@ -9,10 +9,11 @@ description: Browse the available Premium Bonds MCP tools.
 | [`check_last_six_months`](/tools/check-last-six-months/)   | Six-month prize history |
 | [`check_unclaimed_prizes`](/tools/check-unclaimed-prizes/) | Unclaimed prizes        |
 | [`check_recent_prizes`](/tools/check-recent-prizes/)       | Combined recent prizes  |
+| [`get_draw_dates`](/tools/get-draw-dates/) | Published draw dates |
 
 ## Tool input
 
-Every tool requires a `holderNumbers` array with one to five distinct holder numbers. Use strings to preserve leading zeroes. The server trims surrounding whitespace and checks duplicate entries once. Holder results follow the order of first appearance.
+Each prize lookup tool requires a `holderNumbers` array with one to five distinct holder numbers. Use strings to preserve leading zeroes. The server trims surrounding whitespace and checks duplicate entries once. Holder results follow the order of first appearance.
 
 ```json
 {
@@ -28,6 +29,8 @@ Include additional numbers in the same array to check multiple holders.
 }
 ```
 
+The [draw calendar](/tools/get-draw-dates/) requires no input.
+
 ## Lookup results
 
 Prize amounts and totals are in pence. A value of `2500` means £25. Read `lookupStatus` before reporting the total.
@@ -39,8 +42,6 @@ Prize amounts and totals are in pence. A value of `2500` means £25. Read `looku
 | `failed`       | Every requested lookup failed.    | `null`                                      |
 
 The top-level `status` describes the winnings from completed checks. It can be `wins_found`, `no_wins_found` or `unknown`. Report a confirmed no-win result only when `lookupStatus` is `complete`. For example, a zero total with `partial` means there were no wins in the checks that finished and some checks could not be completed.
-
-Draw dates are calendar dates in `YYYY-MM-DD` format. The manually maintained schedule currently covers 2027. A `drawDate` of `null` means the draw month is unknown or the schedule has no date for it.
 
 Each entry in `holders` includes the holder number, its own `lookupStatus` and total, and any prizes and check details. Single-period tools put a failed lookup under `error`. The combined tool identifies failed checks under `errors.thisMonth` and `errors.lastSixMonths`.
 

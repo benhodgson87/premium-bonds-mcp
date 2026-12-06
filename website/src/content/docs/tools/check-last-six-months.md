@@ -11,7 +11,7 @@ Supply one or more [holder numbers](/tools/#tool-input).
 
 ## Reading the result
 
-Each prize includes its draw month, [draw date](/tools/#lookup-results) and amount in pence. Use [`lookupStatus`](/tools/#lookup-results) to check whether every holder’s prize history was available.
+Each prize includes its draw month and amount in pence. Use [`lookupStatus`](/tools/#lookup-results) to check whether every holder’s prize history was available.
 
 ## Example response
 
@@ -25,19 +25,17 @@ The tool returns this JSON in `structuredContent`. The holder and bond numbers a
   "holders": [
     {
       "status": "win",
-      "retrievedAt": "2027-01-04T09:30:00.000Z",
+      "retrievedAt": "2026-12-06T09:30:00.000Z",
       "prizes": [
         {
           "bondNumber": "EXAMPLE123",
           "amountPence": 2500,
-          "drawMonth": "2027-01",
-          "drawDate": "2027-01-04"
+          "drawMonth": "2026-12"
         },
         {
           "bondNumber": "EXAMPLE456",
           "amountPence": 5000,
-          "drawMonth": "2026-12",
-          "drawDate": null
+          "drawMonth": "2026-11"
         }
       ],
       "totalPence": 7500,

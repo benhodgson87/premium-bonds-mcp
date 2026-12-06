@@ -15,7 +15,7 @@ function sendRpcRequest(method: string, params: object = {}) {
   );
 }
 
-test("agents can initialise and discover the read-only tool without credentials", async () => {
+test("agents can initialise and discover the read-only tools without credentials", async () => {
   const response = await sendRpcRequest("initialize", {
     protocolVersion: "2025-03-26",
     capabilities: {},
@@ -28,13 +28,40 @@ test("agents can initialise and discover the read-only tool without credentials"
   } = await listResponse.json();
   assert.deepEqual(
     tools.map((tool) => tool.name),
-    ["check_this_month", "check_last_six_months", "check_unclaimed_prizes", "check_recent_prizes"],
+    [
+      "check_this_month",
+      "check_last_six_months",
+      "check_unclaimed_prizes",
+      "check_recent_prizes",
+      "get_draw_dates",
+    ],
   );
   for (const tool of tools) {
     assert.equal(tool.annotations.readOnlyHint, true);
-    assert.deepEqual(Object.keys(tool.inputSchema.properties), ["holderNumbers"]);
-    assert.deepEqual(tool.inputSchema.required, ["holderNumbers"]);
+    if (tool.name === "get_draw_dates") {
+      assert.deepEqual(tool.inputSchema.required ?? [], []);
+    } else {
+      assert.deepEqual(Object.keys(tool.inputSchema.properties), ["holderNumbers"]);
+      assert.deepEqual(tool.inputSchema.required, ["holderNumbers"]);
+    }
   }
+});
+
+test("returns the draw calendar without a holder number or an upstream request", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async () => {
+    throw new Error("Unexpected upstream request");
+  });
+  const response = await sendRpcRequest("tools/call", { name: "get_draw_dates" });
+  const { result } = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent);
+  const { draws } = result.structuredContent;
+  assert.equal(draws.length, 12);
+  assert.deepEqual(draws[0], { drawMonth: "2027-01", drawDate: "2027-01-04" });
+  assert.deepEqual(draws[4], { drawMonth: "2027-05", drawDate: "2027-05-04" });
+  assert.deepEqual(draws[11], { drawMonth: "2027-12", drawDate: "2027-12-01" });
+  assert.equal(fetch.mock.callCount(), 0);
 });
 
 test("concurrent lookups retain each caller's holder and return normalised winnings", async (t) => {

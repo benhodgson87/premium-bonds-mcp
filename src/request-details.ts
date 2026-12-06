@@ -1,6 +1,6 @@
 import type { JSONRPCMessage } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { isPrizeToolName, type PrizeToolName } from "./server.js";
+import { isToolName, type ToolName } from "./server.js";
 
 const knownMethods = z.enum([
   "initialize",
@@ -20,7 +20,7 @@ const knownMethods = z.enum([
 
 export interface McpRequestDetails {
   method: z.infer<typeof knownMethods> | "unknown" | "unclassified" | "batch";
-  tool?: PrizeToolName;
+  tool?: ToolName;
 }
 
 export function describeMcpMessage(message: JSONRPCMessage): McpRequestDetails {
@@ -33,7 +33,7 @@ export function describeMcpMessage(message: JSONRPCMessage): McpRequestDetails {
     return { method: "unknown" };
   }
 
-  if (method.data === "tools/call" && isPrizeToolName(message.params?.name)) {
+  if (method.data === "tools/call" && isToolName(message.params?.name)) {
     return { method: method.data, tool: message.params.name };
   }
 

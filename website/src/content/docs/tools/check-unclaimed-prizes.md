@@ -11,7 +11,7 @@ Supply one or more [holder numbers](/tools/#tool-input).
 
 ## Reading the result
 
-Each holder with a successful lookup gets a `prizes` list. Each prize includes its [draw date](/tools/#lookup-results). An empty list means NS&I listed no unclaimed prizes for that holder. Use [`lookupStatus`](/tools/#lookup-results) before reporting the overall result.
+Each holder with a successful lookup gets a `prizes` list. An empty list means NS&I listed no unclaimed prizes for that holder. Use [`lookupStatus`](/tools/#lookup-results) before reporting the overall result.
 
 ## Example response
 
@@ -29,8 +29,7 @@ The tool returns this JSON in `structuredContent`. The holder and bond numbers a
         {
           "bondNumber": "EXAMPLE789",
           "amountPence": 2500,
-          "drawMonth": "2023-08",
-          "drawDate": null
+          "drawMonth": "2023-08"
         }
       ],
       "totalPence": 2500,
