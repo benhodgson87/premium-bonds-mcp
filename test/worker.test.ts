@@ -33,6 +33,10 @@ test("agents can initialise and discover the read-only tool without credentials"
   for (const tool of tools) {
     assert.equal(tool.annotations.readOnlyHint, true);
     assert.deepEqual(Object.keys(tool.inputSchema.properties), ["holderNumber"]);
+    assert.match(
+      tool.inputSchema.properties.holderNumber.description,
+      /Premium-Bonds-Holder-Number/,
+    );
   }
 });
 
