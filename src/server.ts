@@ -77,15 +77,15 @@ const drawTools = [
     name: "get_next_draw_date",
     title: "Next Premium Bonds draw",
     description:
-      "Get the first scheduled draw after today in London, or null if the calendar has no later draw.",
-    lookup: () => ({ draw: getNextDraw() }),
+      "Get the first scheduled draw after today in London. The month and date are null if none is scheduled.",
+    lookup: getNextDraw,
   },
   {
     name: "get_most_recent_draw_date",
     title: "Most recent Premium Bonds draw",
     description:
-      "Get the latest scheduled draw on or before today in London, or null if the calendar has no such draw.",
-    lookup: () => ({ draw: getMostRecentDraw() }),
+      "Get the latest scheduled draw on or before today in London. The month and date are null if none is scheduled.",
+    lookup: getMostRecentDraw,
   },
 ] as const;
 
