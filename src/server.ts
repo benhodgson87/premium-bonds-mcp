@@ -4,7 +4,7 @@ import { z } from "zod";
 import { logPrizeLookup } from "./logger.js";
 import { checkHolder, formatLookupResult, type HolderResult } from "./lookup-result.js";
 
-const serverVersion = "0.3.1"; // x-release-please-version
+const serverVersion = "0.4.0"; // x-release-please-version
 
 const maxHolders = 5;
 const maxConcurrentHolders = 2;

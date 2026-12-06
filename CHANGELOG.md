@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.4.0](https://github.com/benhodgson87/premium-bonds-mcp/compare/v0.3.1...v0.4.0) (2026-12-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* All MCP tools require a holderNumbers array, including for one holder. The singular holderNumber argument and Premium-Bonds-Holder-Number header are removed. Prize and check details are returned under holders, with aggregate totals and lookup status at the top level.
+* remove the redundant unclaimed prize flag ([#15](https://github.com/benhodgson87/premium-bonds-mcp/issues/15))
+
+### Features
+
+* identify MCP methods in request logs ([#16](https://github.com/benhodgson87/premium-bonds-mcp/issues/16)) ([188ae8a](https://github.com/benhodgson87/premium-bonds-mcp/commit/188ae8a5992ced54d73ff54b403b1ecb6fe38c5d))
+* support multi-holder Premium Bonds lookups and partial results ([#19](https://github.com/benhodgson87/premium-bonds-mcp/issues/19)) ([a85442e](https://github.com/benhodgson87/premium-bonds-mcp/commit/a85442e31f72741155c7a77a80adbdcb18f4f6c2))
+
+
+### Bug Fixes
+
+* name the holder number header in the tool schema ([#18](https://github.com/benhodgson87/premium-bonds-mcp/issues/18)) ([f3bb204](https://github.com/benhodgson87/premium-bonds-mcp/commit/f3bb204f3d742bb7307d60d5a6616cca0cfb5e52))
+* remove the redundant unclaimed prize flag ([#15](https://github.com/benhodgson87/premium-bonds-mcp/issues/15)) ([7814c16](https://github.com/benhodgson87/premium-bonds-mcp/commit/7814c169aa524ccf7768fe5d0d6a2adf1480ff02))
+
 ## [0.3.1](https://github.com/benhodgson87/premium-bonds-mcp/compare/v0.3.0...v0.3.1) (2026-12-06)
 
 
